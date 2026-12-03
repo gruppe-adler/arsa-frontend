@@ -36,6 +36,7 @@ import {
 } from '../api/model';
 import { getImageVersion, getPullImage } from '../api/backend';
 import type { FetchOptions } from '../utils/fetcher';
+import { useLiveStore } from './live';
 
 interface State {
     servers: Server[];
@@ -75,8 +76,7 @@ export const useServersStore = defineStore('servers', {
         async stop(uuid: string): Promise<boolean> {
             const result = await stopServer(uuid);
             if (result) {
-                const server = this.servers.find(i => i.uuid === uuid);
-                if (server) server.isRunning = false;
+                this.markStopped(uuid);
             }
             return result;
         },
@@ -141,8 +141,21 @@ export const useServersStore = defineStore('servers', {
             return result.status === 200;
         },
         async isRunningUpdate(uuid: string, isRunning: boolean): Promise<void> {
+            if (!isRunning) {
+                this.markStopped(uuid);
+                return;
+            }
             const server = this.servers.find(i => i.uuid === uuid);
-            if (server) server.isRunning = isRunning;
+            if (server) server.isRunning = true;
+        },
+        /** A stopped server has no players. The backend sends no final player update, so the live data is cleared here. */
+        markStopped(uuid: string): void {
+            const server = this.servers.find(i => i.uuid === uuid);
+            if (server) {
+                server.isRunning = false;
+                server.playerCount = 0;
+            }
+            useLiveStore().clear(uuid);
         },
         async playerCountUpdate(uuid: string, playerCount: number): Promise<void> {
             const server = this.servers.find(i => i.uuid === uuid);

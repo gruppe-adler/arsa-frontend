@@ -370,14 +370,6 @@ defineExpose({
                             field-id="rcon.maxClients"
                             @violation="v => setViolation('rcon.maxClients', 'settings', 'advanced', v)"
                         />
-                        <FormSelectInput
-                            v-model="server.config.rcon.permission"
-                            :name="'permission'"
-                            :tooltip="'RCON permission level. Monitor: read-only access to view server state. Admin: full control including kick, ban, and config changes.'"
-                            :options="['monitor', 'admin']"
-                            :selectedIndex="0"
-                            :readonly="props.readonly"
-                        />
                         <FormMultiSelectModInput
                             v-model="server.config.rcon.blacklist"
                             :name="'blacklist'"

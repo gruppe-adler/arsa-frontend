@@ -1113,6 +1113,45 @@
         }
       }
     },
+    "/api/v2/server/{id}/players": {
+      "get": {
+        "tags": ["server"],
+        "operationId": "get_live_players",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the server",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the server last reported over A2S. Null while it's stopped or hasn't answered yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/LiveStatus" },
+                    { "type": "null" }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server was not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/server/{id}/profile": {
       "get": {
         "tags": ["server"],
@@ -1248,6 +1287,315 @@
           },
           "404": {
             "description": "Server was not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/server/{id}/rcon": {
+      "post": {
+        "tags": ["rcon"],
+        "operationId": "post_rcon_command",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the server",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RconCommandRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The command's output",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RconCommandResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Empty, too long or multi-line command",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins can run commands that change something",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Server was not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "RCON isn't connected or didn't answer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/server/{id}/rcon/ban": {
+      "post": {
+        "tags": ["rcon"],
+        "operationId": "post_rcon_ban",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the server",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BanRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The server's answer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RconCommandResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a player number or id, or a multi-line or too long reason",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins can ban players",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Server was not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "RCON isn't connected or didn't answer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/server/{id}/rcon/kick": {
+      "post": {
+        "tags": ["rcon"],
+        "operationId": "post_rcon_kick",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the server",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/KickRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The server's answer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RconCommandResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a player number",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins can kick players",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Server was not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "RCON isn't connected or didn't answer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/server/{id}/rcon/players": {
+      "get": {
+        "tags": ["rcon"],
+        "operationId": "get_rcon_players",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the server",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The players on the server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/RconPlayer" }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Server was not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "RCON isn't connected or didn't answer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/server/{id}/rcon/unban": {
+      "post": {
+        "tags": ["rcon"],
+        "operationId": "post_rcon_unban",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the server",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UnbanRequest" }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "The server's answer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/RconCommandResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "Not an identity id",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins can lift bans",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Server was not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "RCON isn't connected or didn't answer",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ErrorResponse" }
@@ -1886,6 +2234,23 @@
           "username": { "type": "string" }
         }
       },
+      "BanRequest": {
+        "type": "object",
+        "required": ["playerId", "durationSecs"],
+        "properties": {
+          "durationSecs": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How long the ban lasts, 0 for good",
+            "minimum": 0
+          },
+          "playerId": {
+            "type": "string",
+            "description": "The player's number from the RCON player list, or their identity id (UID)"
+          },
+          "reason": { "type": ["string", "null"] }
+        }
+      },
       "Branch": { "type": "string", "enum": ["stable", "experimental"] },
       "Claims": {
         "type": "object",
@@ -2075,6 +2440,10 @@
           "action": { "$ref": "#/components/schemas/LogAction" },
           "actor": { "type": "string" },
           "actor_id": { "type": "string" },
+          "detail": {
+            "type": ["string", "null"],
+            "description": "More about the action, such as the RCON command that was sent"
+          },
           "id": { "type": "string", "format": "uuid" },
           "target": { "type": ["string", "null"], "format": "uuid" },
           "timestamp": { "type": "string", "format": "date-time" }
@@ -2097,6 +2466,16 @@
           "maxSize": { "type": "integer", "format": "int32", "minimum": 0 }
         }
       },
+      "KickRequest": {
+        "type": "object",
+        "required": ["playerId"],
+        "properties": {
+          "playerId": {
+            "type": "string",
+            "description": "The player's number from the RCON player list"
+          }
+        }
+      },
       "ListScenariosResponse": {
         "type": "object",
         "required": ["branch", "scenarios"],
@@ -2106,6 +2485,36 @@
             "type": "array",
             "items": { "$ref": "#/components/schemas/ScenarioEntry" }
           }
+        }
+      },
+      "LivePlayer": {
+        "type": "object",
+        "description": "A player as the server reports it over A2S.",
+        "required": ["name", "score", "durationSecs"],
+        "properties": {
+          "durationSecs": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Seconds the player has been connected",
+            "minimum": 0
+          },
+          "name": { "type": "string" },
+          "score": { "type": "integer", "format": "int32" }
+        }
+      },
+      "LiveStatus": {
+        "type": "object",
+        "description": "What a running server last reported over A2S.",
+        "required": ["playerCount", "maxPlayers", "updatedAt"],
+        "properties": {
+          "maxPlayers": { "type": "integer", "format": "int32", "minimum": 0 },
+          "playerCount": { "type": "integer", "format": "int32", "minimum": 0 },
+          "players": {
+            "type": ["array", "null"],
+            "items": { "$ref": "#/components/schemas/LivePlayer" },
+            "description": "`None` when the server answered the info query but not the player query"
+          },
+          "updatedAt": { "type": "string", "format": "date-time" }
         }
       },
       "Log": {
@@ -2134,7 +2543,10 @@
           "ServerUpdated",
           "ServerStopped",
           "ServerLogDeleted",
-          "ImagePullStarted"
+          "ImagePullStarted",
+          "RconCommand",
+          "ImagePullFinished",
+          "ImagePullFailed"
         ]
       },
       "LogFileChunkResponse": {
@@ -2146,6 +2558,10 @@
             "type": "string",
             "description": "File content from the requested offset up to the returned `offset`"
           },
+          "head": {
+            "type": "string",
+            "description": "Fingerprint of the start of the file; pass it with `offset` on the next request"
+          },
           "offset": {
             "type": "integer",
             "format": "int64",
@@ -2155,10 +2571,6 @@
           "reset": {
             "type": "boolean",
             "description": "True when the file was truncated or replaced since the previous request (the\noffset is past its end, or its start no longer matches `head`), so the content\nwas read from the start instead"
-          },
-          "head": {
-            "type": "string",
-            "description": "Fingerprint of the start of the file; pass it with `offset` on the next request"
           }
         }
       },
@@ -2224,6 +2636,10 @@
                 "action": { "$ref": "#/components/schemas/LogAction" },
                 "actor": { "type": "string" },
                 "actor_id": { "type": "string" },
+                "detail": {
+                  "type": ["string", "null"],
+                  "description": "More about the action, such as the RCON command that was sent"
+                },
                 "id": { "type": "string", "format": "uuid" },
                 "target": { "type": ["string", "null"], "format": "uuid" },
                 "timestamp": { "type": "string", "format": "date-time" }
@@ -2411,6 +2827,34 @@
           "permission": { "type": "string" },
           "port": { "type": "integer", "format": "int32", "minimum": 0 },
           "whitelist": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "RconCommandRequest": {
+        "type": "object",
+        "required": ["command"],
+        "properties": { "command": { "type": "string" } }
+      },
+      "RconCommandResponse": {
+        "type": "object",
+        "required": ["output"],
+        "properties": {
+          "output": {
+            "type": "string",
+            "description": "What the server answered, lines separated by `\\n`"
+          }
+        }
+      },
+      "RconPlayer": {
+        "type": "object",
+        "description": "A player as the server lists them over RCON.",
+        "required": ["playerId", "uid", "name"],
+        "properties": {
+          "name": { "type": "string" },
+          "playerId": {
+            "type": "string",
+            "description": "The number to kick or ban the player with"
+          },
+          "uid": { "type": "string" }
         }
       },
       "RealmAccess": {
@@ -2614,6 +3058,16 @@
         "required": ["success"],
         "properties": { "success": { "type": "boolean" } }
       },
+      "UnbanRequest": {
+        "type": "object",
+        "required": ["identityId"],
+        "properties": {
+          "identityId": {
+            "type": "string",
+            "description": "The player's identity id (UID)"
+          }
+        }
+      },
       "UuidResponse": {
         "type": "object",
         "required": ["uuid"],
@@ -2636,6 +3090,7 @@
     { "name": "log", "description": "Global log endpoints" },
     { "name": "defaults", "description": "Global server defaults endpoints" },
     { "name": "port-group", "description": "Port group endpoints" },
+    { "name": "rcon", "description": "RCON commands for running servers" },
     { "name": "settings", "description": "Host-wide settings endpoints" },
     { "name": "auth", "description": "Authentication endpoints" }
   ]

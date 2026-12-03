@@ -7,6 +7,7 @@ import { ArsStatus, PortConflictResponse, PortGroup, Server } from '../api/model
 import PortConflictDialog from './PortConflictDialog.vue';
 import { usePortGroupsStore } from '../stores/portGroups';
 import { useSettingsStore } from '../stores/settings';
+import { useLiveStore } from '../stores/live';
 import { applyPortGroup, asPortConflict, matchingPortGroup, portGroupForNewServer } from '../utils/portGroups';
 
 const model = defineModel<Server>();
@@ -15,6 +16,11 @@ const router = useRouter();
 const serversStore = useServersStore();
 const { moveServer } = useServerOrganization();
 const portGroupsStore = usePortGroupsStore();
+const liveStore = useLiveStore();
+
+// The live A2S status has the max players too; it arrives within 10 s of the list opening.
+const liveStatus = computed(() => (model.value?.uuid ? liveStore.status[model.value.uuid] : undefined));
+const playerCount = computed(() => liveStatus.value?.playerCount ?? model.value?.playerCount ?? 0);
 
 const portGroup = computed(() => (model.value ? matchingPortGroup(model.value.config, portGroupsStore.portGroups) : undefined));
 const portsTitle = computed(() => {
@@ -194,14 +200,14 @@ const arsAvailable = () => serversStore.arsStatus === ArsStatus.Available;
                 <span class="port-tag" :class="{ 'port-group-tag': portGroup }" :title="portsTitle">
                     <template v-if="portGroup">{{ portGroup.name }} · </template>:{{ model!.config.bindPort }}
                 </span>
-                <span class="players-tag" :title="`${model!.playerCount} player${model!.playerCount === 1 ? '' : 's'} online`">
+                <span class="players-tag" :title="`${playerCount} player${playerCount === 1 ? '' : 's'} online`">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                         <circle cx="9" cy="7" r="4" />
                         <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
                         <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                     </svg>
-                    {{ model!.playerCount }}
+                    {{ playerCount }}<template v-if="liveStatus"> / {{ liveStatus.maxPlayers }}</template>
                 </span>
                 <span class="branch-tag" :class="model!.branch">{{ model!.branch }}</span>
                 <button

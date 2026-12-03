@@ -14,6 +14,9 @@ import {
 const props = defineProps({
     disabled: Boolean,
     triggerLabel: String,
+    triggerClass: { type: String, default: 'btn btn-danger' },
+    /** Disables the confirm button, e.g. while the form in the slot is invalid */
+    handleDisabled: Boolean,
     titleLabel: String,
     description: String,
     cancelLabel: String,
@@ -24,7 +27,7 @@ const props = defineProps({
 
 <template>
     <AlertDialogRoot>
-        <AlertDialogTrigger class="btn btn-danger" :disabled="props.disabled"> {{ props.triggerLabel }} </AlertDialogTrigger>
+        <AlertDialogTrigger :class="props.triggerClass" :disabled="props.disabled"> {{ props.triggerLabel }} </AlertDialogTrigger>
         <AlertDialogPortal>
             <AlertDialogOverlay class="AlertDialogOverlay" />
             <AlertDialogContent class="card AlertDialogContent">
@@ -32,10 +35,12 @@ const props = defineProps({
                 <AlertDialogDescription v-if="props.description" class="AlertDialogDescription">
                     {{ props.description }}
                 </AlertDialogDescription>
+                <slot />
                 <div :style="{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }">
                     <AlertDialogCancel class="btn btn-primary"> {{ props.cancelLabel }} </AlertDialogCancel>
                     <AlertDialogAction
                         class="btn btn-danger"
+                        :disabled="props.handleDisabled"
                         @click="
                             () => {
                                 if (props.handleFunction) {

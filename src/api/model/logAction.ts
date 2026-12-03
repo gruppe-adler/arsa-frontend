@@ -14,5 +14,8 @@ export const LogAction = {
     ServerUpdated: 'ServerUpdated',
     ServerStopped: 'ServerStopped',
     ServerLogDeleted: 'ServerLogDeleted',
-    ImagePullStarted: 'ImagePullStarted'
+    ImagePullStarted: 'ImagePullStarted',
+    RconCommand: 'RconCommand',
+    ImagePullFinished: 'ImagePullFinished',
+    ImagePullFailed: 'ImagePullFailed'
 } as const;
