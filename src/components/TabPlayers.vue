@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { getRconPlayers, postRconBan, postRconCommand, postRconKick, postRconUnban } from '../api/backend';
-import { RconPlayer } from '../api/model';
+import { getRconBans, getRconPlayers, postRconBan, postRconKick, postRconUnban } from '../api/backend';
+import { BanEntry, RconPlayer } from '../api/model';
 import { useAuthStore } from '../stores/auth';
 import { useLiveStore } from '../stores/live';
 import { useToast } from '../composables/useToast';
@@ -19,10 +19,11 @@ const isAdmin = computed(() => authStore.hasRole(import.meta.env.VITE_API_ADMIN_
 const RCON_RETRY_MS = 5_000;
 /** The server takes a moment until a kicked or banned player is gone from `#players` */
 const RELOAD_AFTER_ACTION_MS = 1_500;
-const IDENTITY_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const MAX_REASON_LENGTH = 200;
 /** How often to look again while A2S counts more players than `#players` lists, e.g. during a join */
 const MAX_CATCH_UP_RELOADS = 6;
+/** How often the time left on bans is counted down */
+const CLOCK_TICK_MS = 30_000;
 
 const liveStatus = computed(() => liveStore.status[props.serverId]);
 
@@ -104,6 +105,7 @@ onBeforeUnmount(() => {
     request++;
     clearTimeout(retryTimer);
     clearTimeout(reloadTimer);
+    clearInterval(clockTimer);
 });
 
 function showOutput(output: string, fallback: string) {
@@ -149,33 +151,56 @@ async function ban(player: RconPlayer) {
         // customFetch already showed the error.
     }
     reloadSoon();
-    if (banList.value !== null) {
+    if (bans.value !== null) {
         loadBanList();
     }
 }
 
-// The ban list only exists as text. Identity ids in it are offered for unbanning.
-const banList = ref<string | null>(null);
+// Reforger lists identity id and name only; the backend adds what ARSA recorded when it made the ban.
+const bans = ref<BanEntry[] | null>(null);
 const banListLoading = ref(false);
-const banListLines = computed(() =>
-    (banList.value ?? '')
-        .split('\n')
-        .filter(line => line.trim() !== '')
-        .map(line => ({ text: line, identityId: line.match(IDENTITY_ID)?.[0] }))
-);
+const now = ref(Date.now());
+const clockTimer = setInterval(() => (now.value = Date.now()), CLOCK_TICK_MS);
 
 async function loadBanList() {
     banListLoading.value = true;
     try {
-        const result = await postRconCommand(props.serverId, { command: '#ban list' });
+        const result = await getRconBans(props.serverId);
         if (result.status === 200) {
-            banList.value = result.data.output.trim() || 'No answer from the server.';
+            bans.value = result.data;
+            now.value = Date.now();
         }
     } catch {
         // customFetch already showed the error.
     } finally {
         banListLoading.value = false;
     }
+}
+
+/** "3 days", "5 h 20 min", "12 min" */
+function formatSpan(secs: number): string {
+    const minutes = Math.max(1, Math.round(secs / 60));
+    const days = Math.floor(minutes / 1_440);
+    const hours = Math.floor((minutes % 1_440) / 60);
+    const rest = minutes % 60;
+    if (days >= 2) return `${days} days`;
+    if (days === 1) return hours > 0 ? `1 day ${hours} h` : '1 day';
+    if (hours > 0) return rest > 0 ? `${hours} h ${rest} min` : `${hours} h`;
+    return `${rest} min`;
+}
+
+function durationLabel(secs: number): string {
+    if (secs === 0) return 'Permanent';
+    return banDurations.find(d => d.secs === secs)?.label ?? formatSpan(secs);
+}
+
+function timeLeft(expiresAt: string): string {
+    const secs = (new Date(expiresAt).getTime() - now.value) / 1_000;
+    return secs > 0 ? `${formatSpan(secs)} left` : 'Expired';
+}
+
+function formatTime(time: string): string {
+    return new Date(time).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 const unbanId = ref('');
@@ -201,7 +226,7 @@ watch(
     () => props.isRunning,
     running => {
         if (!running) {
-            banList.value = null;
+            bans.value = null;
         }
     }
 );
@@ -291,22 +316,52 @@ watch(
             <h2>Bans</h2>
             <span class="stretch"></span>
             <button class="btn" :disabled="banListLoading" @click="loadBanList">
-                {{ banList === null ? 'Show ban list' : 'Refresh' }}
+                {{ bans === null ? 'Show ban list' : 'Refresh' }}
             </button>
         </div>
-        <div v-if="banList !== null" class="data-table">
-            <div v-for="(line, i) in banListLines" :key="i" class="table-row ban-row">
-                <span class="mono ban-text">{{ line.text }}</span>
+        <div v-if="bans !== null && bans.length > 0" class="data-table">
+            <div class="table-row table-head ban-row">
+                <span>Player</span>
+                <span>Reason</span>
+                <span>Banned</span>
+                <span>Ends</span>
+                <span></span>
+            </div>
+            <div v-for="entry in bans" :key="entry.identityId" class="table-row ban-row">
+                <span class="ban-player">
+                    <span class="player-name">{{ entry.name || '—' }}</span>
+                    <span class="mono player-uid">{{ entry.identityId }}</span>
+                </span>
+                <template v-if="entry.record">
+                    <span :class="{ muted: !entry.record.reason }">{{ entry.record.reason || 'No reason given' }}</span>
+                    <span class="ban-meta">
+                        <span>{{ formatTime(entry.record.bannedAt) }}</span>
+                        <span class="muted">by {{ entry.record.bannedBy ?? 'unknown' }}</span>
+                    </span>
+                    <span class="ban-meta">
+                        <template v-if="entry.record.expiresAt">
+                            <span>{{ timeLeft(entry.record.expiresAt) }}</span>
+                            <span class="muted"
+                                >{{ durationLabel(entry.record.durationSecs) }}, until {{ formatTime(entry.record.expiresAt) }}</span
+                            >
+                        </template>
+                        <span v-else>Permanent</span>
+                    </span>
+                </template>
+                <span v-else class="muted ban-unknown"
+                    >Banned outside ARSA (in game or by another tool), so reason and duration aren't known.</span
+                >
                 <span class="row-actions">
-                    <button v-if="line.identityId" class="btn btn-small" @click="unban(line.identityId)">Unban</button>
+                    <button class="btn btn-small" @click="unban(entry.identityId)">Unban</button>
                 </span>
             </div>
         </div>
+        <div v-else-if="bans !== null" class="empty-box">No players are banned on this server.</div>
         <form class="unban-form" @submit.prevent="unbanIdValid && unban(unbanId.trim())">
             <input v-model="unbanId" class="input mono" type="text" placeholder="Identity ID" aria-label="Identity ID to unban" />
             <button class="btn" type="submit" :disabled="!unbanIdValid">Unban</button>
         </form>
-        <p class="hint">The ban list shows identity IDs and names only, without duration or reason.</p>
+        <p class="hint">Reason, duration and admin are only known for bans made in ARSA.</p>
     </section>
 </template>
 
@@ -415,12 +470,18 @@ watch(
     margin: 0;
 }
 .ban-row {
-    grid-template-columns: 1fr auto;
+    /* A fixed actions column, so the header lines up with the rows */
+    grid-template-columns: minmax(270px, 1.2fr) 1fr 1fr 1fr 72px;
 }
-.ban-text {
-    font-size: 12.5px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+.ban-player,
+.ban-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.ban-unknown {
+    grid-column: span 3;
 }
 .unban-form {
     display: flex;
