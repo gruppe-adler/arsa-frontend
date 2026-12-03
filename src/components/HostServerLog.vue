@@ -32,7 +32,12 @@ interface ChipPart {
     uuid: string;
     serverName: string;
 }
-type Part = TextPart | ChipPart;
+/** More about the action, such as the RCON command that was sent */
+interface DetailPart {
+    kind: 'detail';
+    text: string;
+}
+type Part = TextPart | ChipPart | DetailPart;
 
 interface ParsedEntry {
     timestamp: string;
@@ -60,6 +65,12 @@ function actionToLabel(log: GlobalLog): string {
             return `Server log deleted by ${log.actor} `;
         case LogAction.ImagePullStarted:
             return `Image pull started by ${log.actor} `;
+        case LogAction.ImagePullFinished:
+            return `Image pull started by ${log.actor} finished `;
+        case LogAction.ImagePullFailed:
+            return `Image pull started by ${log.actor} failed `;
+        case LogAction.RconCommand:
+            return `RCON command by ${log.actor} on `;
         default:
             return log.action;
     }
@@ -74,6 +85,9 @@ function parseEntry(log: GlobalLog): ParsedEntry {
 
     if (log.target) {
         parts.push({ kind: 'chip', uuid: log.target ?? '', serverName: resolveServerName(log.target) });
+    }
+    if (log.detail) {
+        parts.push({ kind: 'text', text: ' ' }, { kind: 'detail', text: log.detail });
     }
 
     return {
@@ -223,7 +237,7 @@ async function copyAllLogs() {
     try {
         await navigator.clipboard.writeText(
             parsedLogs.value
-                .map(entry => `${entry.timestamp} ${entry.parts.map(part => (part.kind === 'text' ? part.text : part.uuid)).join('')}`)
+                .map(entry => `${entry.timestamp} ${entry.parts.map(part => (part.kind === 'chip' ? part.uuid : part.text)).join('')}`)
                 .join('\n')
         );
         logCopied.value = true;
@@ -326,6 +340,7 @@ async function copyAllLogs() {
                                 <path d="M5 12l5 5L20 7" />
                             </svg>
                         </button>
+                        <code v-else-if="part.kind === 'detail'" class="log-detail">{{ part.text }}</code>
                         <template v-else>{{ part.text }}</template>
                     </template>
                 </span>
@@ -383,6 +398,12 @@ async function copyAllLogs() {
 
 .empty-log {
     color: var(--ink-4);
+}
+.log-detail {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 0.95em;
+    color: var(--ink);
+    overflow-wrap: anywhere;
 }
 .log-empty {
     font-size: 12.5px;

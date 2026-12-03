@@ -10,17 +10,21 @@ import {
     IsRunningUpdate,
     LogUpdate,
     PlayerCountUpdate,
+    PlayersUpdate,
+    RconMessage,
     ScenariosUpdateFinished,
     ServerStatusUpdate
 } from '../utils/interfaces';
 import { useAuthStore } from '../stores/auth';
 import { useScenarioStore } from '../stores/scenarios';
+import { useLiveStore } from '../stores/live';
 import { useToast } from '../composables/useToast';
 
 const serversStore = useServersStore();
 const logsStore = useLogsStore();
 const authStore = useAuthStore();
 const scenarioStore = useScenarioStore();
+const liveStore = useLiveStore();
 const { toast } = useToast();
 
 async function updateArsStatus() {
@@ -91,6 +95,13 @@ async function connectWebSocket() {
             } else if (update.type === 'playerCountUpdate') {
                 const playerCountUpdate: PlayerCountUpdate = update as PlayerCountUpdate;
                 serversStore.playerCountUpdate(playerCountUpdate.uuid, playerCountUpdate.playerCount);
+            } else if (update.type === 'playersUpdate') {
+                const playersUpdate = update as PlayersUpdate;
+                liveStore.update(playersUpdate.uuid, playersUpdate.status);
+                serversStore.playerCountUpdate(playersUpdate.uuid, playersUpdate.status.playerCount);
+            } else if (update.type === 'rconMessage') {
+                const rconMessage = update as RconMessage;
+                liveStore.addRconMessage(rconMessage.uuid, rconMessage.message);
             } else if (update.type === 'createImageProgress') {
                 const createImageProgress: CreateImageProgress = update as CreateImageProgress;
                 logsStore.updatePullLog(createImageProgress.info);

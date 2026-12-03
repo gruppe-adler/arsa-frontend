@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useServersStore } from '../stores/servers';
 import { defaultServer } from '../utils/defaults';
@@ -12,6 +12,10 @@ import TabLogs from '../components/TabLogs.vue';
 import { Server } from '../api/model';
 import { SettingOrModTab } from '../utils/type';
 import TabProfile from '../components/TabProfile.vue';
+import TabPlayers from '../components/TabPlayers.vue';
+import TabConsole from '../components/TabConsole.vue';
+import { useAuthStore } from '../stores/auth';
+import { useLiveStore } from '../stores/live';
 
 const route = useRoute();
 const router = useRouter();
@@ -19,9 +23,22 @@ const loading = ref(true);
 const found = ref(false);
 const inputViolationCounter = ref(0);
 const serversStore = useServersStore();
+const liveStore = useLiveStore();
+const isAdmin = useAuthStore().hasRole(import.meta.env.VITE_API_ADMIN_ROLE);
 const server = ref<Server>(defaultServer);
-const validTabs = ['settings', 'mods', 'stats', 'size', 'logs', 'profiles'];
+const tabs = [
+    { key: 'settings', label: 'Settings' },
+    { key: 'mods', label: 'Mods' },
+    { key: 'players', label: 'Players' },
+    ...(isAdmin ? [{ key: 'console', label: 'Console' }] : []),
+    { key: 'stats', label: 'Stats' },
+    { key: 'size', label: 'Size' },
+    { key: 'logs', label: 'Logs' },
+    { key: 'profiles', label: 'Profile files' }
+];
+const validTabs = tabs.map(tab => tab.key);
 const activeTab = ref<string>(validTabs.includes(route.query.tab as string) ? (route.query.tab as string) : 'settings');
+const liveStatus = computed(() => (server.value.uuid ? liveStore.status[server.value.uuid] : undefined));
 
 serversStore.getAll().then(() => {
     const result = serversStore.servers.find(i => i.uuid === route.params.id);
@@ -32,14 +49,15 @@ serversStore.getAll().then(() => {
     loading.value = false;
 });
 
-const tabs = [
-    { key: 'settings', label: 'Settings' },
-    { key: 'mods', label: 'Mods' },
-    { key: 'stats', label: 'Stats' },
-    { key: 'size', label: 'Size' },
-    { key: 'logs', label: 'Logs' },
-    { key: 'profiles', label: 'Profile files' }
-];
+// Updates arrive every 10 s over the WebSocket; load once so the count shows right away.
+watch(
+    () => [server.value.uuid, server.value.isRunning] as const,
+    ([uuid, running]) => {
+        if (uuid && running) {
+            liveStore.load(uuid);
+        }
+    }
+);
 
 function onClone() {
     const clone = { ...server.value, name: server.value.name + ' Duplicate', uuid: '' };
@@ -63,6 +81,9 @@ const isFormTab = computed(() => activeTab.value === 'settings' || activeTab.val
             <h1>
                 {{ server.name }}
                 <span v-if="server.isRunning" class="badge"><span class="dot green"></span>Online</span>
+                <span v-if="server.isRunning && liveStatus" class="badge players-badge" title="Players online, from A2S">
+                    {{ liveStatus.playerCount }} / {{ liveStatus.maxPlayers }} players
+                </span>
                 <span v-else class="badge offline"><span class="dot"></span>Offline</span>
             </h1>
             <div class="header-actions">
@@ -90,6 +111,8 @@ const isFormTab = computed(() => activeTab.value === 'settings' || activeTab.val
             readonly
             :tab="activeTab as SettingOrModTab"
         />
+        <TabPlayers v-else-if="activeTab === 'players'" :serverId="server.uuid ?? ''" :isRunning="server.isRunning" />
+        <TabConsole v-else-if="activeTab === 'console'" :serverId="server.uuid ?? ''" :isRunning="server.isRunning" />
         <TabStats v-else-if="activeTab === 'stats'" :serverId="server.uuid ?? ''" :isRunning="server.isRunning" />
         <TabSize v-else-if="activeTab === 'size'" :serverId="server.uuid ?? ''" />
         <TabLogs v-else-if="activeTab === 'logs'" :serverId="server.uuid ?? ''" />
@@ -134,6 +157,11 @@ const isFormTab = computed(() => activeTab.value === 'settings' || activeTab.val
     display: flex;
     align-items: center;
     gap: 12px;
+}
+.players-badge {
+    color: var(--ink-2);
+    background: var(--bg-soft);
+    border-color: var(--line);
 }
 .header-actions {
     display: flex;

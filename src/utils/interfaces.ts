@@ -1,4 +1,4 @@
-import { ArsStatus, Branch, GlobalLog, PullLog } from '../api/model';
+import { ArsStatus, Branch, GlobalLog, LiveStatus, PullLog } from '../api/model';
 
 export interface ServerStatusUpdate {
     type:
@@ -10,6 +10,8 @@ export interface ServerStatusUpdate {
         | 'scenariosUpdateFinished'
         | 'error'
         | 'playerCountUpdate'
+        | 'playersUpdate'
+        | 'rconMessage'
         | 'logUpdate';
 }
 
@@ -51,6 +53,20 @@ export interface PlayerCountUpdate extends ServerStatusUpdate {
     type: 'playerCountUpdate';
     uuid: string;
     playerCount: number;
+}
+
+/** A2S status of a running server, sent every 10 s */
+export interface PlayersUpdate extends ServerStatusUpdate {
+    type: 'playersUpdate';
+    uuid: string;
+    status: LiveStatus;
+}
+
+/** A message the server sent over RCON on its own, such as a login notice */
+export interface RconMessage extends ServerStatusUpdate {
+    type: 'rconMessage';
+    uuid: string;
+    message: string;
 }
 
 export interface Error extends ServerStatusUpdate {

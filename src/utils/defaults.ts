@@ -14,7 +14,8 @@ export const defaultConfig: ServerConfig = {
         port: 19999,
         password: 'mE*mueuJnG27@LZrgK4pLjEL',
         maxClients: 16,
-        permission: 'monitor',
+        // ARSA always runs RCON as admin and checks roles itself; the backend ignores this field.
+        permission: 'admin',
         blacklist: [],
         whitelist: []
     },
