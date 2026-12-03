@@ -11,6 +11,8 @@
 export interface LogFileChunkResponse {
     /** File content from the requested offset up to the returned `offset` */
     file_content: string;
+    /** Fingerprint of the start of the file; pass it with `offset` on the next request */
+    head: string;
     /**
      * Byte offset to pass on the next request to receive only new content
      * @minimum 0
@@ -22,6 +24,4 @@ export interface LogFileChunkResponse {
      * was read from the start instead
      */
     reset: boolean;
-    /** Fingerprint of the start of the file; pass it with `offset` on the next request */
-    head: string;
 }

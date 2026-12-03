@@ -10,6 +10,11 @@ export type PaginatedResponseGlobalLogDataItem = {
     action: LogAction;
     actor: string;
     actor_id: string;
+    /**
+     * More about the action, such as the RCON command that was sent
+     * @nullable
+     */
+    detail?: string | null;
     id: string;
     /** @nullable */
     target?: string | null;

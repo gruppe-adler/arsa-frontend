@@ -8,6 +8,7 @@ import type {
     ArsStatus,
     AssetDetailResponse,
     AssetScenariosResponse,
+    BanRequest,
     Branch,
     Claims,
     DockerStats,
@@ -19,7 +20,9 @@ import type {
     GetWorkshopParams,
     IPv4Response,
     ImageVersionResponse,
+    KickRequest,
     ListScenariosResponse,
+    LiveStatus,
     LogFileChunkResponse,
     LogType,
     PaginatedResponseGlobalLog,
@@ -32,12 +35,16 @@ import type {
     PullLog,
     PutDefaultsBody,
     PutServerBody,
+    RconCommandRequest,
+    RconCommandResponse,
+    RconPlayer,
     ResultLogs,
     ResultSize,
     Server,
     ServerDefaults,
     Settings,
     SuccessResponse,
+    UnbanRequest,
     UuidResponse,
     WorkshopResponse
 } from './model';
@@ -920,6 +927,36 @@ export const getLogFile = async (
     });
 };
 
+export type getLivePlayersResponse200 = {
+    data: LiveStatus | null;
+    status: 200;
+};
+
+export type getLivePlayersResponse404 = {
+    data: ErrorResponse;
+    status: 404;
+};
+
+export type getLivePlayersResponseSuccess = getLivePlayersResponse200 & {
+    headers: Headers;
+};
+export type getLivePlayersResponseError = getLivePlayersResponse404 & {
+    headers: Headers;
+};
+
+export type getLivePlayersResponse = getLivePlayersResponseSuccess | getLivePlayersResponseError;
+
+export const getGetLivePlayersUrl = (id: string) => {
+    return `/api/v2/server/${id}/players`;
+};
+
+export const getLivePlayers = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<getLivePlayersResponse> => {
+    return customFetch<getLivePlayersResponse>(getGetLivePlayersUrl(id), {
+        ...options,
+        method: 'GET'
+    });
+};
+
 export type getProfileFilesResponse200 = {
     data: ProfileFileListResponse;
     status: 200;
@@ -1028,6 +1065,253 @@ export const putProfileFile = async (
         method: 'PUT',
         headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
         body: JSON.stringify(editProfileFileRequest)
+    });
+};
+
+export type postRconCommandResponse200 = {
+    data: RconCommandResponse;
+    status: 200;
+};
+
+export type postRconCommandResponse400 = {
+    data: ErrorResponse;
+    status: 400;
+};
+
+export type postRconCommandResponse403 = {
+    data: ErrorResponse;
+    status: 403;
+};
+
+export type postRconCommandResponse404 = {
+    data: ErrorResponse;
+    status: 404;
+};
+
+export type postRconCommandResponse503 = {
+    data: ErrorResponse;
+    status: 503;
+};
+
+export type postRconCommandResponseSuccess = postRconCommandResponse200 & {
+    headers: Headers;
+};
+export type postRconCommandResponseError = (
+    postRconCommandResponse400 | postRconCommandResponse403 | postRconCommandResponse404 | postRconCommandResponse503
+) & {
+    headers: Headers;
+};
+
+export type postRconCommandResponse = postRconCommandResponseSuccess | postRconCommandResponseError;
+
+export const getPostRconCommandUrl = (id: string) => {
+    return `/api/v2/server/${id}/rcon`;
+};
+
+export const postRconCommand = async (
+    id: string,
+    rconCommandRequest: RconCommandRequest,
+    options?: Parameters<typeof customFetch>[1]
+): Promise<postRconCommandResponse> => {
+    return customFetch<postRconCommandResponse>(getPostRconCommandUrl(id), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+        body: JSON.stringify(rconCommandRequest)
+    });
+};
+
+export type postRconBanResponse200 = {
+    data: RconCommandResponse;
+    status: 200;
+};
+
+export type postRconBanResponse400 = {
+    data: ErrorResponse;
+    status: 400;
+};
+
+export type postRconBanResponse403 = {
+    data: ErrorResponse;
+    status: 403;
+};
+
+export type postRconBanResponse404 = {
+    data: ErrorResponse;
+    status: 404;
+};
+
+export type postRconBanResponse503 = {
+    data: ErrorResponse;
+    status: 503;
+};
+
+export type postRconBanResponseSuccess = postRconBanResponse200 & {
+    headers: Headers;
+};
+export type postRconBanResponseError = (
+    postRconBanResponse400 | postRconBanResponse403 | postRconBanResponse404 | postRconBanResponse503
+) & {
+    headers: Headers;
+};
+
+export type postRconBanResponse = postRconBanResponseSuccess | postRconBanResponseError;
+
+export const getPostRconBanUrl = (id: string) => {
+    return `/api/v2/server/${id}/rcon/ban`;
+};
+
+export const postRconBan = async (
+    id: string,
+    banRequest: BanRequest,
+    options?: Parameters<typeof customFetch>[1]
+): Promise<postRconBanResponse> => {
+    return customFetch<postRconBanResponse>(getPostRconBanUrl(id), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+        body: JSON.stringify(banRequest)
+    });
+};
+
+export type postRconKickResponse200 = {
+    data: RconCommandResponse;
+    status: 200;
+};
+
+export type postRconKickResponse400 = {
+    data: ErrorResponse;
+    status: 400;
+};
+
+export type postRconKickResponse403 = {
+    data: ErrorResponse;
+    status: 403;
+};
+
+export type postRconKickResponse404 = {
+    data: ErrorResponse;
+    status: 404;
+};
+
+export type postRconKickResponse503 = {
+    data: ErrorResponse;
+    status: 503;
+};
+
+export type postRconKickResponseSuccess = postRconKickResponse200 & {
+    headers: Headers;
+};
+export type postRconKickResponseError = (
+    postRconKickResponse400 | postRconKickResponse403 | postRconKickResponse404 | postRconKickResponse503
+) & {
+    headers: Headers;
+};
+
+export type postRconKickResponse = postRconKickResponseSuccess | postRconKickResponseError;
+
+export const getPostRconKickUrl = (id: string) => {
+    return `/api/v2/server/${id}/rcon/kick`;
+};
+
+export const postRconKick = async (
+    id: string,
+    kickRequest: KickRequest,
+    options?: Parameters<typeof customFetch>[1]
+): Promise<postRconKickResponse> => {
+    return customFetch<postRconKickResponse>(getPostRconKickUrl(id), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+        body: JSON.stringify(kickRequest)
+    });
+};
+
+export type getRconPlayersResponse200 = {
+    data: RconPlayer[];
+    status: 200;
+};
+
+export type getRconPlayersResponse404 = {
+    data: ErrorResponse;
+    status: 404;
+};
+
+export type getRconPlayersResponse503 = {
+    data: ErrorResponse;
+    status: 503;
+};
+
+export type getRconPlayersResponseSuccess = getRconPlayersResponse200 & {
+    headers: Headers;
+};
+export type getRconPlayersResponseError = (getRconPlayersResponse404 | getRconPlayersResponse503) & {
+    headers: Headers;
+};
+
+export type getRconPlayersResponse = getRconPlayersResponseSuccess | getRconPlayersResponseError;
+
+export const getGetRconPlayersUrl = (id: string) => {
+    return `/api/v2/server/${id}/rcon/players`;
+};
+
+export const getRconPlayers = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<getRconPlayersResponse> => {
+    return customFetch<getRconPlayersResponse>(getGetRconPlayersUrl(id), {
+        ...options,
+        method: 'GET'
+    });
+};
+
+export type postRconUnbanResponse200 = {
+    data: RconCommandResponse;
+    status: 200;
+};
+
+export type postRconUnbanResponse400 = {
+    data: ErrorResponse;
+    status: 400;
+};
+
+export type postRconUnbanResponse403 = {
+    data: ErrorResponse;
+    status: 403;
+};
+
+export type postRconUnbanResponse404 = {
+    data: ErrorResponse;
+    status: 404;
+};
+
+export type postRconUnbanResponse503 = {
+    data: ErrorResponse;
+    status: 503;
+};
+
+export type postRconUnbanResponseSuccess = postRconUnbanResponse200 & {
+    headers: Headers;
+};
+export type postRconUnbanResponseError = (
+    postRconUnbanResponse400 | postRconUnbanResponse403 | postRconUnbanResponse404 | postRconUnbanResponse503
+) & {
+    headers: Headers;
+};
+
+export type postRconUnbanResponse = postRconUnbanResponseSuccess | postRconUnbanResponseError;
+
+export const getPostRconUnbanUrl = (id: string) => {
+    return `/api/v2/server/${id}/rcon/unban`;
+};
+
+export const postRconUnban = async (
+    id: string,
+    unbanRequest: UnbanRequest,
+    options?: Parameters<typeof customFetch>[1]
+): Promise<postRconUnbanResponse> => {
+    return customFetch<postRconUnbanResponse>(getPostRconUnbanUrl(id), {
+        ...options,
+        method: 'POST',
+        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+        body: JSON.stringify(unbanRequest)
     });
 };
 
