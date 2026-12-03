@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { postRconCommand } from '../api/backend';
 import { useLiveStore } from '../stores/live';
 import { ApiError } from '../utils/fetcher';
+import Dialog from './Dialog.vue';
 
 const props = defineProps<{ serverId: string; isRunning: boolean }>();
 
@@ -41,13 +42,25 @@ const input = ref<HTMLInputElement | null>(null);
 let historyIndex: number | null = null;
 let draft = '';
 
-async function send() {
+/** Commands with a button; the ones that change something ask first */
+const quickCommands = [
+    { command: '#players', label: 'Players' },
+    { command: '#ban list', label: 'Ban list' }
+];
+
+const pending = computed(() => (liveStore.console[props.serverId] ?? []).some(entry => entry.state === 'pending'));
+
+async function sendInput() {
     const text = command.value.trim();
     if (!text) {
         return;
     }
     command.value = '';
     historyIndex = null;
+    await send(text);
+}
+
+async function send(text: string) {
     const entry = liveStore.addConsoleEntry(props.serverId, text);
     try {
         const result = await postRconCommand(props.serverId, { command: text }, { silentStatuses: [400, 403, 503] });
@@ -116,6 +129,40 @@ watch(
         <button class="btn" :disabled="lines.length === 0" @click="clear">Clear</button>
     </div>
 
+    <div class="quick-commands">
+        <button
+            v-for="quick in quickCommands"
+            :key="quick.command"
+            class="btn"
+            type="button"
+            :disabled="!isRunning"
+            :title="quick.command"
+            @click="send(quick.command)"
+        >
+            {{ quick.label }}
+        </button>
+        <Dialog
+            triggerLabel="Restart scenario"
+            triggerClass="btn"
+            :disabled="!isRunning"
+            titleLabel="Restart the scenario?"
+            description="Sends #restart: the scenario reloads inside the running server, which takes about 10 seconds. Players are taken back in automatically."
+            cancelLabel="Cancel"
+            handleLabel="Restart"
+            :handleFunction="() => send('#restart')"
+        />
+        <Dialog
+            triggerLabel="Shut down"
+            triggerClass="btn btn-danger"
+            :disabled="!isRunning"
+            titleLabel="Shut the server down?"
+            description="Sends #shutdown: the server stops and all players are disconnected. Start it again from ARSA."
+            cancelLabel="Cancel"
+            handleLabel="Shut down"
+            :handleFunction="() => send('#shutdown')"
+        />
+    </div>
+
     <div class="console">
         <div ref="output" class="console-output mono" @click="input?.focus()">
             <div v-if="!isRunning" class="console-state">Server is offline. Start it to use the console.</div>
@@ -127,7 +174,9 @@ watch(
                         <span class="prompt">&gt;</span>
                         {{ line.command }}
                     </div>
-                    <div v-if="line.state === 'pending'" class="console-response muted">…</div>
+                    <div v-if="line.state === 'pending'" class="console-response muted waiting">
+                        <span class="spinner" aria-hidden="true"></span>Waiting for the server…
+                    </div>
                     <div v-else-if="line.state === 'failed'" class="console-response failed">{{ line.text }}</div>
                     <div v-else-if="line.text.trim() === ''" class="console-response muted">Command sent</div>
                     <div v-else class="console-response">{{ line.text }}</div>
@@ -139,7 +188,7 @@ watch(
                 </div>
             </template>
         </div>
-        <form class="console-input" @submit.prevent="send">
+        <form class="console-input" @submit.prevent="sendInput">
             <span class="prompt mono">&gt;</span>
             <input
                 ref="input"
@@ -154,7 +203,10 @@ watch(
                 @keydown.up="browseHistory(-1, $event)"
                 @keydown.down="browseHistory(1, $event)"
             />
-            <button class="btn btn-primary" type="submit" :disabled="!isRunning || command.trim() === ''">Send</button>
+            <button class="btn btn-primary" type="submit" :disabled="!isRunning || command.trim() === ''">
+                <span v-if="pending" class="spinner" aria-hidden="true"></span>
+                Send
+            </button>
         </form>
     </div>
 </template>
@@ -172,6 +224,39 @@ watch(
 }
 .hint code {
     font-size: 12px;
+}
+
+.quick-commands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.spinner {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+}
+.waiting {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation-duration: 2.5s;
+    }
 }
 
 .console {
