@@ -108,7 +108,11 @@ function clear() {
 }
 
 watch(
-    () => lines.value.length + lines.value.filter(line => line.kind === 'command' && line.state === 'pending').length,
+    // New lines, answered commands, and the offline notice when the server stops
+    [
+        () => lines.value.length + lines.value.filter(line => line.kind === 'command' && line.state === 'pending').length,
+        () => props.isRunning
+    ],
     async () => {
         await nextTick();
         if (output.value) {
@@ -165,8 +169,7 @@ watch(
 
     <div class="console">
         <div ref="output" class="console-output mono" @click="input?.focus()">
-            <div v-if="!isRunning" class="console-state">Server is offline. Start it to use the console.</div>
-            <div v-else-if="lines.length === 0" class="console-state">No commands sent yet.</div>
+            <div v-if="isRunning && lines.length === 0" class="console-state">No commands sent yet.</div>
             <template v-for="line in lines" :key="line.key">
                 <div v-if="line.kind === 'command'" class="console-entry">
                     <div class="console-command">
@@ -187,6 +190,7 @@ watch(
                     {{ line.text }}
                 </div>
             </template>
+            <div v-if="!isRunning" class="console-state offline">Server is offline. Start it to use the console.</div>
         </div>
         <form class="console-input" @submit.prevent="sendInput">
             <span class="prompt mono">&gt;</span>
@@ -275,6 +279,9 @@ watch(
 }
 .console-state {
     color: var(--ink-3);
+}
+.console-entry + .console-state.offline {
+    margin-top: 14px;
 }
 .console-entry + .console-entry {
     margin-top: 10px;
