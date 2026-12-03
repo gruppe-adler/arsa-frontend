@@ -16,6 +16,8 @@ export * from './assetTag';
 export * from './assetVersion';
 export * from './assetVersionDetail';
 export * from './author';
+export * from './banEntry';
+export * from './banRecord';
 export * from './banRequest';
 export * from './branch';
 export * from './claims';

@@ -8,6 +8,7 @@ import type {
     ArsStatus,
     AssetDetailResponse,
     AssetScenariosResponse,
+    BanEntry,
     BanRequest,
     Branch,
     Claims,
@@ -1171,6 +1172,46 @@ export const postRconBan = async (
         method: 'POST',
         headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
         body: JSON.stringify(banRequest)
+    });
+};
+
+export type getRconBansResponse200 = {
+    data: BanEntry[];
+    status: 200;
+};
+
+export type getRconBansResponse403 = {
+    data: ErrorResponse;
+    status: 403;
+};
+
+export type getRconBansResponse404 = {
+    data: ErrorResponse;
+    status: 404;
+};
+
+export type getRconBansResponse503 = {
+    data: ErrorResponse;
+    status: 503;
+};
+
+export type getRconBansResponseSuccess = getRconBansResponse200 & {
+    headers: Headers;
+};
+export type getRconBansResponseError = (getRconBansResponse403 | getRconBansResponse404 | getRconBansResponse503) & {
+    headers: Headers;
+};
+
+export type getRconBansResponse = getRconBansResponseSuccess | getRconBansResponseError;
+
+export const getGetRconBansUrl = (id: string) => {
+    return `/api/v2/server/${id}/rcon/bans`;
+};
+
+export const getRconBans = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<getRconBansResponse> => {
+    return customFetch<getRconBansResponse>(getGetRconBansUrl(id), {
+        ...options,
+        method: 'GET'
     });
 };
 
