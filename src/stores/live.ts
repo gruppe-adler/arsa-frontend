@@ -34,6 +34,18 @@ interface State {
     commandHistory: Record<string, string[]>;
 }
 
+/**
+ * The list for a server in a reactive record, created if missing. Read back through the record,
+ * because `record[uuid] ??= []` evaluates to the plain array: changes made through it, like the
+ * response of the first console command, wouldn't show up.
+ */
+function reactiveList<T>(record: Record<string, T[]>, uuid: string): T[] {
+    if (!record[uuid]) {
+        record[uuid] = [];
+    }
+    return record[uuid];
+}
+
 /** Live data of running servers: the A2S status and messages the server sends over RCON. */
 export const useLiveStore = defineStore('live', {
     state: (): State => ({
@@ -64,7 +76,7 @@ export const useLiveStore = defineStore('live', {
             this.status[uuid] = undefined;
         },
         addRconMessage(uuid: string, message: string): void {
-            const messages = (this.rconMessages[uuid] ??= []);
+            const messages = reactiveList(this.rconMessages, uuid);
             messages.push({ message, receivedAt: new Date() });
             if (messages.length > MAX_RCON_MESSAGES) {
                 messages.splice(0, messages.length - MAX_RCON_MESSAGES);
@@ -72,12 +84,12 @@ export const useLiveStore = defineStore('live', {
         },
         /** Adds a command to the console and history, and returns its entry to fill in once it answered. */
         addConsoleEntry(uuid: string, command: string): ConsoleEntry {
-            const entries = (this.console[uuid] ??= []);
+            const entries = reactiveList(this.console, uuid);
             entries.push({ command, sentAt: new Date(), state: 'pending' });
             if (entries.length > MAX_CONSOLE_ENTRIES) {
                 entries.splice(0, entries.length - MAX_CONSOLE_ENTRIES);
             }
-            const history = (this.commandHistory[uuid] ??= []);
+            const history = reactiveList(this.commandHistory, uuid);
             if (history[history.length - 1] !== command) {
                 history.push(command);
                 if (history.length > MAX_CONSOLE_ENTRIES) {
