@@ -414,9 +414,9 @@
       }
     },
     "/api/v2/pull/image/{branch}": {
-      "get": {
+      "post": {
         "tags": ["image"],
-        "operationId": "get_pull_image",
+        "operationId": "post_pull_image",
         "parameters": [
           {
             "name": "branch",
@@ -1701,7 +1701,7 @@
       }
     },
     "/api/v2/server/{id}/start": {
-      "get": {
+      "post": {
         "tags": ["server"],
         "operationId": "start_server",
         "parameters": [
@@ -1779,7 +1779,7 @@
       }
     },
     "/api/v2/server/{id}/stop": {
-      "get": {
+      "post": {
         "tags": ["server"],
         "operationId": "stop_server",
         "parameters": [
