@@ -110,7 +110,7 @@ export async function getLog(
 }
 
 export async function getCrashReportsLog(uuid: string): Promise<FileContentResponse> {
-    const response = await apiGetCrashLog(uuid);
+    const response = await apiGetCrashLog(uuid, { silentStatuses: [404] });
     if (response.status === 200) {
         return response.data;
     }
