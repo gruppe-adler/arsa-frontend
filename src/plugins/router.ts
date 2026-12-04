@@ -35,10 +35,25 @@ const router = createRouter({
 });
 
 // After a deploy, a tab still running the old build asks for view chunks that no longer exist.
-// Load the target page in full instead, which picks up the new build.
+// Load the target page in full instead, which picks up the new build. Only once per target: if the
+// chunk fails again after that (deploy not finished, network down), reloading would loop forever.
+const CHUNK_RELOAD_KEY = 'arsa-chunk-reload';
+
 router.onError((error: unknown, to) => {
-    if (error instanceof TypeError && /dynamically imported module|module script/i.test(error.message)) {
-        window.location.assign(to.fullPath);
+    if (!(error instanceof TypeError && /dynamically imported module|module script/i.test(error.message))) {
+        return;
+    }
+    if (sessionStorage.getItem(CHUNK_RELOAD_KEY) === to.fullPath) {
+        console.error(`Couldn't load the page ${to.fullPath}, even after reloading`, error);
+        return;
+    }
+    sessionStorage.setItem(CHUNK_RELOAD_KEY, to.fullPath);
+    window.location.assign(to.fullPath);
+});
+
+router.afterEach((_to, _from, failure) => {
+    if (!failure) {
+        sessionStorage.removeItem(CHUNK_RELOAD_KEY);
     }
 });
 
