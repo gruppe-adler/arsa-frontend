@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 import InfoTooltip from './InfoTooltip.vue';
 
 const props = defineProps({
@@ -36,6 +36,15 @@ watch(missionHeader, text => {
     if (invalid.value !== !parsed) {
         invalid.value = !parsed;
         emit('violation', invalid.value);
+    }
+});
+
+// Invalid text never reaches the model, so it is gone once the field is unmounted (another settings
+// tab), and the field shows the last valid value when it comes back. Its violation goes with it, or
+// the form couldn't be saved anymore.
+onBeforeUnmount(() => {
+    if (invalid.value) {
+        emit('violation', false);
     }
 });
 </script>
