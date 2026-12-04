@@ -52,7 +52,9 @@ defaultsStore
             startupParameters: copy(defaults.startupParameters)
         };
     })
-    .catch(() => {})
+    .catch(() => {
+        // Keep the bundled static defaults.
+    })
     .finally(assignFreePortGroup);
 const disabled = computed<boolean>(() => inputViolationCounter.value > 0);
 const activeTab = ref<string>('settings');

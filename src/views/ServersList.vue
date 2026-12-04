@@ -49,7 +49,7 @@ const serverGroups = computed(() => {
     }
     const namedClusters = orderClusters([...groups.keys()].filter(key => key !== '').sort((a, b) => a.localeCompare(b)));
     const orderedKeys = groups.has('') ? [...namedClusters, ''] : namedClusters;
-    return orderedKeys.map(key => ({ key, name: key || 'Ungrouped', servers: orderServers(groups.get(key)!) }));
+    return orderedKeys.map(key => ({ key, name: key || 'Ungrouped', servers: orderServers(groups.get(key) ?? []) }));
 });
 const showGroupHeadlines = computed(() => serverGroups.value.length > 1);
 

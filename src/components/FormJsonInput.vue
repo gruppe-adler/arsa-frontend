@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref, watch } from 'vue';
 import InfoTooltip from './InfoTooltip.vue';
 
 const props = defineProps({
@@ -16,25 +16,27 @@ const model = defineModel<object>({ required: true });
 
 const missionHeader = ref<string>(JSON.stringify(model.value, null, 2));
 
-let violation = false;
+const invalid = ref(false);
 
-const style = computed<string>(() => {
-    let style = '';
+function parseObject(text: string): object | undefined {
     try {
-        model.value = JSON.parse(missionHeader.value);
-        if (violation) {
-            violation = false;
-            emit('violation', false);
-        }
+        const parsed: unknown = JSON.parse(text);
+        return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed) ? parsed : undefined;
     } catch {
-        style = 'background: rgba(255,0,0,0.5);';
-        if (!violation) {
-            violation = true;
-            emit('violation', true);
-        }
+        return undefined;
     }
+}
 
-    return style;
+// Only valid JSON objects are written back to the model; anything else is reported as a violation.
+watch(missionHeader, text => {
+    const parsed = parseObject(text);
+    if (parsed) {
+        model.value = parsed;
+    }
+    if (invalid.value !== !parsed) {
+        invalid.value = !parsed;
+        emit('violation', invalid.value);
+    }
 });
 </script>
 
@@ -44,7 +46,13 @@ const style = computed<string>(() => {
             {{ name }}
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
-        <textarea v-model="missionHeader" class="json-input" rows="5" :style="style" :disabled="props.readonly" />
+        <textarea
+            v-model="missionHeader"
+            class="json-input"
+            rows="5"
+            :style="invalid ? 'background: rgba(255,0,0,0.5);' : ''"
+            :disabled="props.readonly"
+        />
     </div>
 </template>
 

@@ -235,11 +235,11 @@ function scenariosFor(asset: Asset): ScenarioEntry[] {
             v-else-if="selectedAsset"
             :asset="selectedAsset"
             :selectable="selectable"
-            :mission-selectable="missionSelectable"
-            :installed-mod-ids="installedModIds"
+            :missionSelectable="missionSelectable"
+            :installedModIds="installedModIds"
             @back="closeDetail"
             @select="emit('select', $event)"
-            @set-mission="emit('setMission', $event)"
+            @setMission="emit('setMission', $event)"
         />
 
         <!-- Search + results -->
@@ -290,7 +290,7 @@ function scenariosFor(asset: Asset): ScenarioEntry[] {
                         <div class="card-thumb">
                             <img v-if="thumbnail(asset)" :src="thumbnail(asset)" :alt="asset.name" loading="lazy" />
                             <div v-else class="card-thumb-empty"></div>
-                            <DependencyBullets :dep-ids="depIdsCache.get(asset.id) ?? []" :installed-ids="installedSet" />
+                            <DependencyBullets :depIds="depIdsCache.get(asset.id) ?? []" :installedIds="installedSet" />
                         </div>
                         <div class="card-body">
                             <h3 class="card-name">{{ asset.name }}</h3>

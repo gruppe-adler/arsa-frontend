@@ -38,7 +38,7 @@ const validateModset = ajv.compile(arsModsetSchema);
 
 const props = defineProps({ readonly: Boolean, name: String, tooltip: String });
 const model = defineModel<Mod[]>({ required: true });
-const emit = defineEmits<{ 'set-scenario': [path: string] }>();
+const emit = defineEmits<{ setScenario: [path: string] }>();
 
 const showImportPanel = ref(false);
 const showExportPanel = ref(false);
@@ -340,7 +340,7 @@ function addMod() {
     if (!validateMod(mod)) {
         toast.error('Mod validation failed.', ' See browser console for details.');
         // TODO: Rework this when redesigning the Mod/Workshop stuff
-        console.log(validateMod.errors);
+        console.error(validateMod.errors);
         return;
     }
 
@@ -420,7 +420,7 @@ function importModset() {
 
     if (!validateModset(modset)) {
         toast.error('Modset validation failed', 'See browser console for details.');
-        console.log(validateModset.errors);
+        console.error(validateModset.errors);
         return;
     }
 
@@ -504,8 +504,7 @@ async function resolveDependencyMods(initialDeps: Dependency[]): Promise<Mod[]> 
     const seen = new Set<string>();
     const queue: Dependency[] = [...initialDeps];
 
-    while (queue.length > 0) {
-        const dep = queue.shift()!;
+    for (let dep = queue.shift(); dep; dep = queue.shift()) {
         const id = dep.asset?.id;
         if (!id || seen.has(id)) continue;
         seen.add(id);
@@ -561,7 +560,7 @@ async function addFromWorkshop(asset: Asset) {
 
 async function onSetMission({ asset, scenario }: { asset: Asset; scenario: ScenarioEntry }) {
     const wasAdded = ensureModPresent(asset);
-    emit('set-scenario', scenario.path);
+    emit('setScenario', scenario.path);
     showWorkshopPanel.value = false;
 
     if (wasAdded) {
@@ -792,7 +791,7 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                                             </svg>
                                             Open in workshop
                                         </DropdownMenuItem>
-                                        <DropdownMenuItem as-child>
+                                        <DropdownMenuItem asChild>
                                             <a
                                                 class="row-actions-item"
                                                 :href="reforgerWorkshopUrl(mod.modId)"
@@ -1011,11 +1010,11 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                                 <WorkshopBrowser
                                     :selectable="!props.readonly"
                                     :missionSelectable="!props.readonly"
-                                    :installed-mod-ids="localModIds"
+                                    :installedModIds="localModIds"
                                     :assetId="workshopAssetId"
                                     @detailChange="workshopAssetId = $event"
                                     @select="addFromWorkshop"
-                                    @set-mission="onSetMission"
+                                    @setMission="onSetMission"
                                 />
                             </div>
                         </DialogContent>

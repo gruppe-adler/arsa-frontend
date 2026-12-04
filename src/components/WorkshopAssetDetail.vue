@@ -297,7 +297,7 @@ function formatNumber(n: number): string {
                     >
                         <img :src="img.url" :alt="`${asset.name} preview ${idx + 1}`" class="gallery-img" loading="lazy" />
                     </button>
-                    <DependencyBullets v-if="idx === 0" :dep-ids="dependencyIds" :installed-ids="installedSet" />
+                    <DependencyBullets v-if="idx === 0" :depIds="dependencyIds" :installedIds="installedSet" />
                 </div>
             </div>
 
@@ -309,7 +309,7 @@ function formatNumber(n: number): string {
                         class="lightbox"
                         @keydown="onLightboxKeydown"
                         @click.self="lightboxOpen = false"
-                        @close-auto-focus="onLightboxCloseAutoFocus"
+                        @closeAutoFocus="onLightboxCloseAutoFocus"
                     >
                         <DialogTitle class="sr-only">{{ asset.name }} images</DialogTitle>
                         <DialogDescription class="sr-only">Use the left and right arrow keys to browse images.</DialogDescription>

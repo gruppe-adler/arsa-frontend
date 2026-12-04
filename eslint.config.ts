@@ -30,7 +30,7 @@ export default defineConfigWithVueTs(
     {
         name: 'app/config',
         rules: {
-            'no-console': 'warn',
+            'no-console': ['warn', { allow: ['warn', 'error'] }],
             'vue/multi-word-component-names': 'off',
             'vue/no-reserved-component-names': 'off',
             'vue/attribute-hyphenation': ['warn', 'never'],
