@@ -19,7 +19,8 @@ import {
 } from 'reka-ui';
 import { PortConflictReason, PortConflictResponse, PortGroup, ServerConfig } from '../api/model';
 import { useServersStore } from '../stores/servers';
-import { PORT_ROLES, a2sPort, matchingPortGroup, portGroupLabel, portOf, portRoleLabel, rconPort } from '../utils/portGroups';
+import { usePortGroupsStore } from '../stores/portGroups';
+import { describeGroupPorts, matchingPortGroup, portGroupLabel, portOf, portRoleLabel, publishedRoles } from '../utils/portGroups';
 
 const props = defineProps<{
     serverName: string;
@@ -30,6 +31,11 @@ const props = defineProps<{
 }>();
 
 const serversStore = useServersStore();
+const portGroupsStore = usePortGroupsStore();
+const published = computed(() => portGroupsStore.published);
+portGroupsStore.loadPublished().catch(() => {
+    // customFetch already showed the error; the dialog then assumes the backend's defaults
+});
 
 const emit = defineEmits<{
     close: [];
@@ -75,9 +81,9 @@ function takenBy(port: number): string {
     return conflict.ports.includes(port) ? 'a program outside ARSA' : '';
 }
 
-/** The server's ports, one row per use, with who holds each. */
+/** The server's host ports, one row per use, with who holds each. */
 const portRows = computed(() =>
-    PORT_ROLES.map(r => {
+    publishedRoles(published.value).map(r => {
         const port = portOf(props.config, r.role);
         return { ...r, port, takenBy: notAPortGroup.value ? '' : takenBy(port) };
     })
@@ -131,7 +137,7 @@ function onSwitch() {
                     <label class="form-input-label" for="port-conflict-group">Switch to a free port group</label>
                     <SelectRoot v-model="selectedId" :disabled="busy">
                         <SelectTrigger id="port-conflict-group" class="select-input select-trigger">
-                            <SelectValue>{{ selectedGroup ? portGroupLabel(selectedGroup) : 'Pick a port group' }}</SelectValue>
+                            <SelectValue>{{ selectedGroup ? portGroupLabel(selectedGroup, published) : 'Pick a port group' }}</SelectValue>
                             <svg
                                 width="12"
                                 height="12"
@@ -149,16 +155,15 @@ function onSwitch() {
                             <SelectContent class="select-content" position="popper" :sideOffset="4">
                                 <SelectViewport>
                                     <SelectItem v-for="group in choices" :key="group.id" :value="String(group.id)" class="select-item">
-                                        <SelectItemText>{{ portGroupLabel(group) }}</SelectItemText>
+                                        <SelectItemText>{{ portGroupLabel(group, published) }}</SelectItemText>
                                     </SelectItem>
                                 </SelectViewport>
                             </SelectContent>
                         </SelectPortal>
                     </SelectRoot>
                     <p v-if="selectedGroup" class="muted hint">
-                        New ports: Game <span class="mono">{{ selectedGroup.gamePort }}</span> · RCON
-                        <span class="mono">{{ rconPort(selectedGroup) }}</span> · A2S
-                        <span class="mono">{{ a2sPort(selectedGroup) }}</span>. The server switches to them, then starts.
+                        New ports: <span class="mono">{{ describeGroupPorts(selectedGroup, published) }}</span>. The server switches to
+                        them, then starts.
                     </p>
                 </template>
                 <p v-else class="warning-banner">

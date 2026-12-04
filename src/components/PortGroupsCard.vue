@@ -8,11 +8,12 @@ import FormCheckboxInput from './FormCheckboxInput.vue';
 import {
     MAX_GAME_PORT,
     MIN_GAME_PORT,
-    a2sPort,
     firewallRanges,
+    groupPortOf,
     matchingPortGroup,
     nextGamePort,
-    rconPort,
+    portRange,
+    publishedRoles,
     serversInPortGroup
 } from '../utils/portGroups';
 
@@ -24,6 +25,22 @@ interface Draft {
     name: string;
     gamePort: number;
 }
+
+const published = computed(() => portGroupsStore.published);
+/** RCON and A2S columns, for the ones published on the host. */
+const derivedRoles = computed(() => publishedRoles(published.value).filter(r => r.role !== 'game'));
+/** Says which ports exist only inside the server containers, or '' when all are published. */
+const internalNote = computed(() => {
+    const internal = [published.value.rcon ? '' : 'RCON', published.value.a2s ? '' : 'A2S'].filter(Boolean);
+    if (internal.length === 0) {
+        return '';
+    }
+    const one = internal.length === 1;
+    return `${internal.join(' and ')} ${one ? 'is' : 'are'} not published on the host. ARSA reaches ${one ? 'it' : 'them'} over the server network, so ${one ? "it isn't" : "they aren't"} listed here and need${one ? 's' : ''} no firewall rule.`;
+});
+
+/** A draft's ports as a group, to show its derived ports. */
+const asGroup = (draft: Draft): PortGroup => ({ id: 0, name: draft.name, gamePort: draft.gamePort });
 
 const drafts = reactive(new Map<number, Draft>());
 const newGroup = reactive<Draft>({ name: '', gamePort: 2001 });
@@ -123,7 +140,7 @@ function saveGroup(group: PortGroup) {
     if (draft.gamePort !== group.gamePort && users.length) {
         const names = users.map(s => `"${s.name}"`).join(', ');
         const running = users.some(s => s.isRunning) ? ' Running servers use the new ports once they are started again.' : '';
-        const question = `Move ${names} to ports ${draft.gamePort}–${draft.gamePort + 2} along with "${group.name}"?${running}`;
+        const question = `Move ${names} to ports ${portRange(asGroup(draft), published.value)} along with "${group.name}"?${running}`;
         if (!confirm(question)) {
             return;
         }
@@ -151,7 +168,7 @@ function deleteGroup(group: PortGroup) {
     const note = users.length
         ? ` ${users.length} server${users.length === 1 ? '' : 's'} keep${users.length === 1 ? 's' : ''} these ports as custom ports.${blocked}`
         : '';
-    if (confirm(`Delete port group "${group.name}" (${group.gamePort}–${a2sPort(group)})?${note}`)) {
+    if (confirm(`Delete port group "${group.name}" (${portRange(group, published.value)})?${note}`)) {
         run(() => portGroupsStore.remove(group.id));
     }
 }
@@ -177,7 +194,7 @@ const portGroupsOnly = computed<boolean>({
 const isLastRequiredGroup = computed(() => settingsStore.portGroupsOnly && portGroupsStore.portGroups.length === 1);
 
 const newGroupProblem = computed(() => problem(newGroup));
-const firewall = computed(() => firewallRanges(portGroupsStore.portGroups));
+const firewall = computed(() => firewallRanges(portGroupsStore.portGroups, published.value));
 </script>
 
 <template>
@@ -188,6 +205,7 @@ const firewall = computed(() => firewallRanges(portGroupsStore.portGroups));
             Predefined ports users pick for their servers in the Basic settings, instead of setting three ports by hand. Each group uses the
             game port, RCON on game port + 1 and A2S on game port + 2. When a server can't start because its ports are taken, users can
             switch it to a free group.
+            {{ internalNote }}
         </p>
 
         <div class="enforce">
@@ -211,8 +229,7 @@ const firewall = computed(() => firewallRanges(portGroupsStore.portGroups));
                     <tr>
                         <th>Name</th>
                         <th>Game</th>
-                        <th>RCON</th>
-                        <th>A2S</th>
+                        <th v-for="r in derivedRoles" :key="r.role">{{ r.label }}</th>
                         <th>Used by</th>
                         <th></th>
                     </tr>
@@ -238,8 +255,9 @@ const firewall = computed(() => firewallRanges(portGroupsStore.portGroups));
                                     :aria-label="`Game port of ${group.name}`"
                                 />
                             </td>
-                            <td class="mono derived">{{ drafts.get(group.id)!.gamePort + 1 }}</td>
-                            <td class="mono derived">{{ drafts.get(group.id)!.gamePort + 2 }}</td>
+                            <td v-for="r in derivedRoles" :key="r.role" class="mono derived">
+                                {{ groupPortOf(asGroup(drafts.get(group.id)!), r.role) }}
+                            </td>
                             <td class="used-by" :title="usedByLabel(group)">{{ usedByLabel(group) }}</td>
                             <td class="actions">
                                 <span v-if="isDirty(group) && problem(drafts.get(group.id)!, group.id)" class="problem">
@@ -272,7 +290,9 @@ const firewall = computed(() => firewallRanges(portGroupsStore.portGroups));
                         </template>
                     </tr>
                     <tr v-if="portGroupsStore.portGroups.length === 0">
-                        <td colspan="6" class="empty">No port groups yet. Users set ports by hand in the Advanced settings.</td>
+                        <td :colspan="4 + derivedRoles.length" class="empty">
+                            No port groups yet. Users set ports by hand in the Advanced settings.
+                        </td>
                     </tr>
                     <tr class="add-row">
                         <td>
@@ -294,8 +314,9 @@ const firewall = computed(() => firewallRanges(portGroupsStore.portGroups));
                                 aria-label="Game port of the new port group"
                             />
                         </td>
-                        <td class="mono derived">{{ rconPort(newGroup as PortGroup) }}</td>
-                        <td class="mono derived">{{ a2sPort(newGroup as PortGroup) }}</td>
+                        <td v-for="r in derivedRoles" :key="r.role" class="mono derived">
+                            {{ groupPortOf(asGroup(newGroup), r.role) }}
+                        </td>
                         <td></td>
                         <td class="actions">
                             <span v-if="newGroupProblem" class="problem">{{ newGroupProblem }}</span>

@@ -1,10 +1,13 @@
 import { defineStore } from 'pinia';
-import { deletePortGroup, getPortGroups, postPortGroup, putPortGroup } from '../api/backend';
-import { PortGroup, PortGroupRequest } from '../api/model';
+import { deletePortGroup, getPortGroups, getPublishedPorts, postPortGroup, putPortGroup } from '../api/backend';
+import { PortGroup, PortGroupRequest, PublishedPorts } from '../api/model';
 
 interface State {
     portGroups: PortGroup[];
     loaded: boolean;
+    /** Which ports are published on the host. Set by the backend's env, so it's loaded once. */
+    published: PublishedPorts;
+    publishedLoaded: boolean;
 }
 
 const byGamePort = (a: PortGroup, b: PortGroup) => a.gamePort - b.gamePort;
@@ -12,15 +15,26 @@ const byGamePort = (a: PortGroup, b: PortGroup) => a.gamePort - b.gamePort;
 export const usePortGroupsStore = defineStore('portGroups', {
     state: (): State => ({
         portGroups: [],
-        loaded: false
+        loaded: false,
+        // The backend's defaults, until it says otherwise.
+        published: { rcon: false, a2s: true },
+        publishedLoaded: false
     }),
     actions: {
         async load(force = false): Promise<PortGroup[]> {
             if (!this.loaded || force) {
-                this.portGroups = (await getPortGroups()).data;
+                const [groups] = await Promise.all([getPortGroups(), this.loadPublished()]);
+                this.portGroups = groups.data;
                 this.loaded = true;
             }
             return this.portGroups;
+        },
+        async loadPublished(): Promise<PublishedPorts> {
+            if (!this.publishedLoaded) {
+                this.published = (await getPublishedPorts()).data;
+                this.publishedLoaded = true;
+            }
+            return this.published;
         },
         async add(request: PortGroupRequest): Promise<PortGroup | null> {
             const response = await postPortGroup(request);

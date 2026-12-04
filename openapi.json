@@ -267,6 +267,22 @@
         }
       }
     },
+    "/api/v2/port-groups/published": {
+      "get": {
+        "tags": ["port-group"],
+        "operationId": "get_published_ports",
+        "responses": {
+          "200": {
+            "description": "Which ports of a port group are published on the host. The game port always is.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PublishedPorts" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/port-groups/{id}": {
       "put": {
         "tags": ["port-group"],
@@ -2875,6 +2891,15 @@
         "required": ["files"],
         "properties": {
           "files": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "PublishedPorts": {
+        "type": "object",
+        "description": "Which of a server's ports are published on the host. The game port always is; RCON and A2S\nonly when `ARSA_PUBLISH_RCON` and `ARSA_PUBLISH_A2S` say so. The backend reaches both over\nthe server network either way.",
+        "required": ["rcon", "a2s"],
+        "properties": {
+          "a2s": { "type": "boolean" },
+          "rcon": { "type": "boolean" }
         }
       },
       "PullLog": {
