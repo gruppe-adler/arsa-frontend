@@ -27,6 +27,9 @@ const props = defineProps({
 const server = defineModel<Server>('server', { required: true });
 const inputViolationCounter = defineModel<number>('inputViolationCounter', { required: true });
 
+// The missionHeader text as typed, so an invalid edit survives switching settings tabs.
+const missionHeaderDraft = ref<string>();
+
 // Starts coupled whenever the two names already match (fresh servers, or existing
 // ones where nobody diverged them yet) so they keep following each other by default,
 // without silently overwriting a pre-existing intentional difference on load.
@@ -39,6 +42,7 @@ watch(
     () => server.value,
     newServer => {
         namesCoupled.value = newServer.name === newServer.config.game.name;
+        missionHeaderDraft.value = undefined;
     }
 );
 
@@ -510,6 +514,7 @@ defineExpose({
                         />
                         <FormJsonInput
                             v-model="server.config.game.gameProperties.missionHeader!"
+                            v-model:draft="missionHeaderDraft"
                             :name="'missionHeader'"
                             :tooltip="'Custom JSON header data passed to the mission. Used for mission-specific configuration. Must be valid JSON object. Default: {}'"
                             :placeholder="'{}'"

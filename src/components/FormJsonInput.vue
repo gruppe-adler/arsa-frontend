@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue';
+import { ref, watch } from 'vue';
 import InfoTooltip from './InfoTooltip.vue';
 
 const props = defineProps({
@@ -13,10 +13,14 @@ const props = defineProps({
 const emit = defineEmits<{ violation: [isViolating: boolean] }>();
 
 const model = defineModel<object>({ required: true });
+// The text as typed, kept by the parent: switching settings tabs unmounts this field, and invalid
+// text never reaches the model. Without it, an invalid edit would be dropped without a word.
+const draft = defineModel<string>('draft');
 
-const missionHeader = ref<string>(JSON.stringify(model.value, null, 2));
+const missionHeader = ref<string>(draft.value ?? JSON.stringify(model.value, null, 2));
 
-const invalid = ref(false);
+// The parent keeps the violation while the field is unmounted, so it isn't reported again here.
+const invalid = ref(parseObject(missionHeader.value) === undefined);
 
 function parseObject(text: string): object | undefined {
     try {
@@ -29,6 +33,7 @@ function parseObject(text: string): object | undefined {
 
 // Only valid JSON objects are written back to the model; anything else is reported as a violation.
 watch(missionHeader, text => {
+    draft.value = text;
     const parsed = parseObject(text);
     if (parsed) {
         model.value = parsed;
@@ -36,15 +41,6 @@ watch(missionHeader, text => {
     if (invalid.value !== !parsed) {
         invalid.value = !parsed;
         emit('violation', invalid.value);
-    }
-});
-
-// Invalid text never reaches the model, so it is gone once the field is unmounted (another settings
-// tab), and the field shows the last valid value when it comes back. Its violation goes with it, or
-// the form couldn't be saved anymore.
-onBeforeUnmount(() => {
-    if (invalid.value) {
-        emit('violation', false);
     }
 });
 </script>
