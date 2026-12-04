@@ -8,7 +8,7 @@ import PortConflictDialog from './PortConflictDialog.vue';
 import { usePortGroupsStore } from '../stores/portGroups';
 import { useSettingsStore } from '../stores/settings';
 import { useLiveStore } from '../stores/live';
-import { applyPortGroup, asPortConflict, matchingPortGroup, portGroupForNewServer } from '../utils/portGroups';
+import { applyPortGroup, asPortConflict, describeConfigPorts, matchingPortGroup, portGroupForNewServer } from '../utils/portGroups';
 
 const model = defineModel<Server>();
 const emit = defineEmits(['serverDeleted', 'serverCloned']);
@@ -28,7 +28,7 @@ const portsTitle = computed(() => {
     if (!config) {
         return '';
     }
-    const ports = `Game ${config.bindPort} · RCON ${config.rcon.port} · A2S ${config.a2s.port}`;
+    const ports = describeConfigPorts(config, portGroupsStore.published);
     return portGroup.value ? `Port group "${portGroup.value.name}": ${ports}` : `Custom ports: ${ports}`;
 });
 

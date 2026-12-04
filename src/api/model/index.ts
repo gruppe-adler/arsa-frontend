@@ -59,6 +59,7 @@ export * from './portGroupRequest';
 export * from './postServerBody';
 export * from './preview';
 export * from './profileFileListResponse';
+export * from './publishedPorts';
 export * from './pullLog';
 export * from './putDefaultsBody';
 export * from './putServerBody';

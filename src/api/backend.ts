@@ -33,6 +33,7 @@ import type {
     PortGroupRequest,
     PostServerBody,
     ProfileFileListResponse,
+    PublishedPorts,
     PullLog,
     PutDefaultsBody,
     PutServerBody,
@@ -356,6 +357,27 @@ export const postPortGroup = async (
         method: 'POST',
         headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
         body: JSON.stringify(portGroupRequest)
+    });
+};
+
+export type getPublishedPortsResponse200 = {
+    data: PublishedPorts;
+    status: 200;
+};
+
+export type getPublishedPortsResponseSuccess = getPublishedPortsResponse200 & {
+    headers: Headers;
+};
+export type getPublishedPortsResponse = getPublishedPortsResponseSuccess;
+
+export const getGetPublishedPortsUrl = () => {
+    return `/api/v2/port-groups/published`;
+};
+
+export const getPublishedPorts = async (options?: Parameters<typeof customFetch>[1]): Promise<getPublishedPortsResponse> => {
+    return customFetch<getPublishedPortsResponse>(getGetPublishedPortsUrl(), {
+        ...options,
+        method: 'GET'
     });
 };
 

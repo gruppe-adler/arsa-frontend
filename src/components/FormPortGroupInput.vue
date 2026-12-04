@@ -7,7 +7,15 @@ import { usePortGroupsStore } from '../stores/portGroups';
 import { useServersStore } from '../stores/servers';
 import { useAuthStore } from '../stores/auth';
 import { useSettingsStore } from '../stores/settings';
-import { applyPortGroup, matchingPortGroup, portGroupLabel, serversInPortGroup } from '../utils/portGroups';
+import {
+    applyPortGroup,
+    describeConfigPorts,
+    hostPortsOfConfig,
+    matchingPortGroup,
+    portGroupLabel,
+    publishedRoles,
+    serversInPortGroup
+} from '../utils/portGroups';
 
 const props = defineProps({
     readonly: Boolean
@@ -60,10 +68,16 @@ watch(missingGroup, missing => emit('violation', missing), { immediate: true });
 
 const sharedWith = computed(() => (current.value ? usedBy(current.value.id) : []));
 
-const customLabel = computed(() => {
-    const config = server.value.config;
-    return `Custom (${config.bindPort} / ${config.rcon.port} / ${config.a2s.port})`;
-});
+const published = computed(() => portGroupsStore.published);
+
+const customLabel = computed(() => `Custom (${hostPortsOfConfig(server.value.config, published.value).join(' / ')})`);
+
+/** How a group's ports are laid out, e.g. "Game port, A2S = game + 2". */
+const layout = computed(() =>
+    publishedRoles(published.value)
+        .map(r => (r.role === 'game' ? 'Game port' : `${r.label} = game + ${r.role === 'rcon' ? 1 : 2}`))
+        .join(', ')
+);
 </script>
 
 <template>
@@ -72,16 +86,17 @@ const customLabel = computed(() => {
             port group
             <InfoTooltip
                 :content="
-                    settingsStore.portGroupsOnly
-                        ? 'Predefined ports set up by your admin. Pick one that no other server uses, so they can run at the same time. Game port, RCON = game + 1, A2S = game + 2. This host only allows port groups.'
-                        : 'Predefined ports set up by your admin. Pick one that no other server uses, so they can run at the same time. Game port, RCON = game + 1, A2S = game + 2. To set ports by hand, use the Advanced tab.'
+                    `Predefined ports set up by your admin. Pick one that no other server uses, so they can run at the same time. ${layout}. ` +
+                    (settingsStore.portGroupsOnly ? 'This host only allows port groups.' : 'To set ports by hand, use the Advanced tab.')
                 "
             />
         </label>
         <div class="port-group-field">
             <SelectRoot v-model="selected" :disabled="props.readonly || noGroups">
                 <SelectTrigger class="select-input select-trigger" :class="{ violating: missingGroup }" data-field-id="portGroup">
-                    <SelectValue>{{ noGroups ? 'No port groups set up' : current ? portGroupLabel(current) : customLabel }}</SelectValue>
+                    <SelectValue>{{
+                        noGroups ? 'No port groups set up' : current ? portGroupLabel(current, published) : customLabel
+                    }}</SelectValue>
                     <svg
                         width="12"
                         height="12"
@@ -104,7 +119,7 @@ const customLabel = computed(() => {
                                 :value="String(group.id)"
                                 class="select-item"
                             >
-                                <SelectItemText>{{ portGroupLabel(group) }}</SelectItemText>
+                                <SelectItemText>{{ portGroupLabel(group, published) }}</SelectItemText>
                                 <span v-if="usedBy(group.id).length" class="used-by">
                                     · used by
                                     {{
@@ -126,9 +141,7 @@ const customLabel = computed(() => {
                 <RouterLink v-if="isAdmin" to="/ars-service">Add port groups in ARS Service</RouterLink>
                 <template v-else>Ask an admin to add port groups.</template>
             </p>
-            <p v-else-if="current" class="port-hint">
-                Game {{ server.config.bindPort }} · RCON {{ server.config.rcon.port }} · A2S {{ server.config.a2s.port }}
-            </p>
+            <p v-else-if="current" class="port-hint">{{ describeConfigPorts(server.config, published) }}</p>
             <p v-else-if="missingGroup" class="port-hint port-error">
                 This host only allows port groups, and these ports don't match one. Pick a port group to save the server.
             </p>

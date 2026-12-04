@@ -301,13 +301,16 @@ defineExpose({
                 <div class="form-section">
                     <div class="form-section-head">
                         <h2>A2S query</h2>
-                        <p>Endpoint exposed for Steam's A2S server query protocol.</p>
+                        <p>
+                            Endpoint for Steam's A2S server query protocol. ARSA reads player counts from it; trackers like BattleMetrics
+                            need it published on the host. The in-game server browser doesn't use it.
+                        </p>
                     </div>
                     <div class="field-list">
                         <FormIpAddressInput
                             v-model="server.config.a2s.address"
                             :name="'address'"
-                            :tooltip="'IP address for Steam A2S query protocol. Used by server browsers to fetch server info. Use 0.0.0.0 for all interfaces. Required.'"
+                            :tooltip="'IP address for Steam A2S query protocol. Used by ARSA and server trackers to fetch server info. Use 0.0.0.0 for all interfaces. Required.'"
                             :readonly="props.readonly"
                             field-id="a2s.address"
                             @violation="v => setViolation('a2s.address', 'settings', 'advanced', v)"
@@ -315,7 +318,7 @@ defineExpose({
                         <FormNumberInput
                             v-model="server.config.a2s.port"
                             :name="'port'"
-                            :tooltip="'UDP port for Steam A2S query protocol. Must be accessible from internet for server listing. Range: 1-65535, Default: 17777'"
+                            :tooltip="'UDP port for Steam A2S query protocol. Used by ARSA for player counts and by trackers like BattleMetrics; the in-game server browser does not need it. Range: 1-65535, Default: 17777'"
                             :minVal="1"
                             :maxVal="65535"
                             :readonly="portsLocked"
