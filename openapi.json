@@ -47,10 +47,10 @@
       }
     },
     "/api/v2/auth/logout": {
-      "get": {
+      "post": {
         "tags": ["auth"],
         "operationId": "logout",
-        "responses": { "303": { "description": "Redirect to frontend?" } }
+        "responses": { "303": { "description": "Redirect to the frontend" } }
       }
     },
     "/api/v2/auth/userclaims": {

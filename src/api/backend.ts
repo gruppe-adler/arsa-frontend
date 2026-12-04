@@ -158,7 +158,7 @@ export const getLogoutUrl = () => {
 export const logout = async (options?: Parameters<typeof customFetch>[1]): Promise<logoutResponse> => {
     return customFetch<logoutResponse>(getLogoutUrl(), {
         ...options,
-        method: 'GET'
+        method: 'POST'
     });
 };
 
