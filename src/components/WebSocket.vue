@@ -60,8 +60,11 @@ async function connectWebSocket() {
         },
         autoReconnect: true,
         onDisconnected(_, event) {
-            // don't reconnect on auth failure — that's a different problem
-            if (event.code === 401 || event.code === 4001 /* your auth close code */) {
+            // 4001: the backend closed it because the session ended (signed out, or the access role
+            // was taken away). Stop reconnecting, and reload so the app signs in again.
+            if (event.code === 4001) {
+                ws?.close();
+                window.location.reload();
                 return;
             }
 
