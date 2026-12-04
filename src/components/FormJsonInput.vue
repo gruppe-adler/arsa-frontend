@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import InfoTooltip from './InfoTooltip.vue';
 
 const props = defineProps({
@@ -17,10 +17,17 @@ const model = defineModel<object>({ required: true });
 // text never reaches the model. Without it, an invalid edit would be dropped without a word.
 const draft = defineModel<string>('draft');
 
-const missionHeader = ref<string>(draft.value ?? JSON.stringify(model.value, null, 2));
-
-// The parent keeps the violation while the field is unmounted, so it isn't reported again here.
+const missionHeader = ref<string>(draft.value ?? format(model.value));
 const invalid = ref(parseObject(missionHeader.value) === undefined);
+
+// Also when it mounts invalid, e.g. a stored `null` or `[]`, so Save is blocked until it's fixed.
+// Setting a violation the parent already has, or clearing one it doesn't, changes nothing.
+onMounted(() => emit('violation', invalid.value));
+
+// A missing value shows as the default, `{}`, instead of an empty field. `null` stays, as invalid.
+function format(value: object | undefined): string {
+    return JSON.stringify(value === undefined ? {} : value, null, 2);
+}
 
 function parseObject(text: string): object | undefined {
     try {
