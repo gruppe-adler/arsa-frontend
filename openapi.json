@@ -1428,6 +1428,59 @@
         }
       }
     },
+    "/api/v2/server/{id}/rcon/bans": {
+      "get": {
+        "tags": ["rcon"],
+        "operationId": "get_rcon_bans",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the server",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every ban on the server, with ARSA's record of it where there is one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/BanEntry" }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins can see the ban list",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Server was not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "503": {
+            "description": "RCON isn't connected, didn't answer or answered something unexpected",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/server/{id}/rcon/kick": {
       "post": {
         "tags": ["rcon"],
@@ -2232,6 +2285,51 @@
         "properties": {
           "id": { "type": "string" },
           "username": { "type": "string" }
+        }
+      },
+      "BanEntry": {
+        "type": "object",
+        "description": "An entry of the server's ban list",
+        "required": ["identityId", "name"],
+        "properties": {
+          "identityId": { "type": "string" },
+          "name": {
+            "type": "string",
+            "description": "The name the server lists the ban under"
+          },
+          "record": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/BanRecord",
+                "description": "What ARSA knows about the ban. Empty for bans made outside ARSA (in game, or by another tool)."
+              },
+              { "type": "null" }
+            ]
+          }
+        }
+      },
+      "BanRecord": {
+        "type": "object",
+        "description": "ARSA's record of a ban it made",
+        "required": ["durationSecs", "bannedAt"],
+        "properties": {
+          "bannedAt": { "type": "string", "format": "date-time" },
+          "bannedBy": {
+            "type": ["string", "null"],
+            "description": "The name of the user who made the ban"
+          },
+          "durationSecs": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How long the ban lasts, 0 for good",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the ban ends. Empty for permanent bans."
+          },
+          "reason": { "type": ["string", "null"] }
         }
       },
       "BanRequest": {
