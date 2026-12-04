@@ -77,9 +77,9 @@ export function useServerOrganization() {
     }
 
     function clusterMembers(cluster: string): string[] {
-        return orderServers(
-            (serversStore.servers as { uuid?: string }[]).filter(s => s.uuid && getCluster(s.uuid) === cluster)
-        ).map(s => s.uuid!);
+        return orderServers((serversStore.servers as { uuid?: string }[]).filter(s => s.uuid && getCluster(s.uuid) === cluster)).map(
+            s => s.uuid!
+        );
     }
 
     // Moves draggedId to sit next to targetId within `list`: after it when

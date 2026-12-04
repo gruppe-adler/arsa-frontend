@@ -96,7 +96,12 @@ function addServer() {
         </div>
 
         <FormTabs v-model="activeTab" :tabs="tabs" />
-        <ConfigForm ref="configForm" v-model:inputViolationCounter="inputViolationCounter" v-model:server="server" :tab="activeTab as SettingOrModTab" />
+        <ConfigForm
+            ref="configForm"
+            v-model:inputViolationCounter="inputViolationCounter"
+            v-model:server="server"
+            :tab="activeTab as SettingOrModTab"
+        />
 
         <div class="form-toolbar">
             <div class="form-toolbar-status">

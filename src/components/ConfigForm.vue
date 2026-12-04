@@ -86,7 +86,11 @@ function setViolation(id: string, tab: 'settings' | 'mods', subTab: SettingsSubT
     }
 }
 
-watch(() => violations.size, size => (inputViolationCounter.value = size), { immediate: true });
+watch(
+    () => violations.size,
+    size => (inputViolationCounter.value = size),
+    { immediate: true }
+);
 
 const settingsSubTab = ref<SettingsSubTab>('server');
 const settingsSubTabs = [

@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import {
-    SelectRoot, SelectTrigger, SelectValue, SelectPortal,
-    SelectContent, SelectViewport, SelectItem, SelectItemText,
-} from 'reka-ui';
+import { SelectRoot, SelectTrigger, SelectValue, SelectPortal, SelectContent, SelectViewport, SelectItem, SelectItemText } from 'reka-ui';
 import InfoTooltip from './InfoTooltip.vue';
 
 const props = defineProps({
@@ -10,7 +7,7 @@ const props = defineProps({
     name: String,
     tooltip: String,
     options: Array<string>,
-    selectedIndex: Number,
+    selectedIndex: Number
 });
 const model = defineModel<string>({ required: true });
 </script>
@@ -24,17 +21,23 @@ const model = defineModel<string>({ required: true });
         <SelectRoot v-model="model" :disabled="props.readonly">
             <SelectTrigger class="select-input select-trigger">
                 <SelectValue />
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                <svg
+                    width="12"
+                    height="12"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="m6 9 6 6 6-6" />
+                </svg>
             </SelectTrigger>
             <SelectPortal>
                 <SelectContent class="select-content" position="popper" :sideOffset="4">
                     <SelectViewport>
-                        <SelectItem
-                            v-for="opt in options"
-                            :key="String(opt)"
-                            :value="String(opt)"
-                            class="select-item"
-                        >
+                        <SelectItem v-for="opt in options" :key="String(opt)" :value="String(opt)" class="select-item">
                             <SelectItemText>{{ opt }}</SelectItemText>
                         </SelectItem>
                     </SelectViewport>
@@ -44,5 +47,4 @@ const model = defineModel<string>({ required: true });
     </div>
 </template>
 
-<style scoped>
-</style>
+<style scoped></style>

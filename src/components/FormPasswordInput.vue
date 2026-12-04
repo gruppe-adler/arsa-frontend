@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 import { v4 as uuidv4 } from 'uuid';
 import { ref, watch } from 'vue';
 import InfoTooltip from './InfoTooltip.vue';
@@ -22,7 +21,7 @@ const inputId = uuidv4();
 function togglePasswordVisibility(event: Event) {
     const input: HTMLInputElement = document.getElementById(inputId) as HTMLInputElement;
     const button: HTMLButtonElement = event.target as HTMLButtonElement;
-    if(input.type === 'password') { 
+    if (input.type === 'password') {
         input.type = 'text';
         button.innerText = 'Hide';
     } else {
@@ -33,22 +32,26 @@ function togglePasswordVisibility(event: Event) {
 
 const violation = ref(false);
 
-const style = ref("");
+const style = ref('');
 
 watch(
     model,
-    (value) => {
+    value => {
         let policyViolation = false;
-        if (props.policyWhitespace && (value.split(' ').length > 1)) { policyViolation = true; }
-        if (props.policyMinimum && (value.length < props.policyMinimum)) { policyViolation = true; }
+        if (props.policyWhitespace && value.split(' ').length > 1) {
+            policyViolation = true;
+        }
+        if (props.policyMinimum && value.length < props.policyMinimum) {
+            policyViolation = true;
+        }
         if (policyViolation) {
-            style.value = "background: rgba(255,0,0,0.5);";
+            style.value = 'background: rgba(255,0,0,0.5);';
             if (!violation.value) {
                 violation.value = true;
                 emit('violation', true);
             }
         } else {
-            style.value = "";
+            style.value = '';
             if (violation.value) {
                 violation.value = false;
                 emit('violation', false);
@@ -57,7 +60,6 @@ watch(
     },
     { immediate: true }
 );
-
 </script>
 
 <template>
@@ -67,14 +69,24 @@ watch(
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
         <div class="form-custom-input">
-            <input :id="inputId" v-model="model" class="password-input" type="password" autocomplete="off" data-1p-ignore data-lpignore="true" :style="style" :disabled="props.readonly">
+            <input
+                :id="inputId"
+                v-model="model"
+                class="password-input"
+                type="password"
+                autocomplete="off"
+                data-1p-ignore
+                data-lpignore="true"
+                :style="style"
+                :disabled="props.readonly"
+            />
             <button class="form-input-button" type="button" @click="togglePasswordVisibility($event)">Show</button>
         </div>
     </div>
 </template>
 
 <style scoped>
-    .password-input {
-        flex-grow: 1;
-    }
+.password-input {
+    flex-grow: 1;
+}
 </style>

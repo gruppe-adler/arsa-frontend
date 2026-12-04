@@ -409,7 +409,9 @@ function formatNumber(n: number): string {
                 <h3 class="section-title">Scenarios</h3>
                 <ul class="scenario-list">
                     <li v-for="(s, idx) in detail.version_detail.scenarios" :key="idx" class="scenario-item">
-                        <span>{{ s.name }} <span v-if="s.gameMode" class="muted">— {{ s.gameMode }}</span></span>
+                        <span
+                            >{{ s.name }} <span v-if="s.gameMode" class="muted">— {{ s.gameMode }}</span></span
+                        >
                         <button
                             v-if="missionSelectable"
                             type="button"

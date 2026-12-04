@@ -585,270 +585,333 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
         <Teleport to="body" :disabled="!expanded">
-        <div v-if="expanded" class="mods-overlay-backdrop" @click="expanded = false"></div>
-        <div
-            ref="modsWrapEl"
-            class="mods-wrap"
-            :class="{ 'mods-wrap-expanded': expanded }"
-            :role="expanded ? 'dialog' : undefined"
-            :aria-modal="expanded ? 'true' : undefined"
-            :tabindex="expanded ? -1 : undefined"
-        >
-            <!-- Mod list -->
-            <div class="mods-list-toolbar">
-                <div v-if="!props.readonly" class="toolbar-actions">
-                    <button type="button" class="btn btn-ghost" :disabled="filteredMods.length === 0" @click="selectAllMods">Select all</button>
-                    <button type="button" class="btn btn-ghost" :disabled="checkedIds.size === 0" @click="clearSelection">Deselect all</button>
-                    <button
-                        type="button"
-                        class="btn btn-ghost"
-                        :disabled="filteredMods.length === 0 || lockingAll"
-                        :title="anyLocked ? 'Unlock all versions (always use latest)' : 'Lock all versions to their current release'"
-                        @click="toggleLockAll"
-                    >
-                        {{ anyLocked ? 'Unlock all versions' : 'Lock all versions' }}
-                    </button>
-                </div>
-                <div class="toolbar-right">
-                    <span v-if="selectedModId && selectedModDepCount !== null" class="dep-count">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5" />
-                            <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5" />
-                        </svg>
-                        {{ selectedModDepCount }} deps.
-                    </span>
-                    <button
-                        ref="expandBtnEl"
-                        type="button"
-                        class="btn-icon expand-btn"
-                        :title="expanded ? 'Collapse' : 'Expand mods table'"
-                        @click="expanded = !expanded"
-                    >
-                        <svg v-if="!expanded" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path
-                                d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"
-                            />
-                        </svg>
-                        <svg v-else width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 6L6 18M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-            <div class="mods-list">
-                <div v-if="localMods.length > 0" class="mods-search">
-                    <svg class="mods-search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="M21 21l-4.3-4.3" />
-                    </svg>
-                    <input v-model="modSearchQuery" type="text" class="mods-search-input" placeholder="Filter by name or modId…" />
-                    <button
-                        v-if="modSearchQuery"
-                        type="button"
-                        class="mods-search-clear"
-                        aria-label="Clear filter"
-                        @click="modSearchQuery = ''"
-                    >
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 6L6 18M6 6l12 12" />
-                        </svg>
-                    </button>
-                    <span v-if="modSearchQuery" class="mods-search-count">{{ filteredMods.length }} / {{ localMods.length }}</span>
-                </div>
-                <div class="mods-list-head">
-                    <span class="col-check"></span>
-                    <span class="col-name">Mod</span>
-                    <span class="col-required" title="Required">Req.</span>
-                    <span class="col-version">Version</span>
-                    <span class="col-actions"></span>
-                </div>
-                <div v-if="localMods.length === 0" class="mods-list-empty">No mods added yet.</div>
-                <div v-else-if="filteredMods.length === 0" class="mods-list-empty">No mods match "{{ modSearchQuery }}".</div>
-                <div
-                    v-for="mod in filteredMods"
-                    :key="mod.modId"
-                    class="mods-list-row"
-                    :class="{ selected: selectedModId === mod.modId, 'is-dependency': highlightedDepIds.has(mod.modId) }"
-                    :title="mod.modId"
-                    @click="selectMod(mod)"
-                >
-                    <span v-if="!props.readonly" class="col-check">
-                        <input
-                            type="checkbox"
-                            class="checkbox"
-                            title="Select mod"
-                            :checked="isChecked(mod.modId)"
-                            @click.stop
-                            @change="toggleChecked(mod.modId)"
-                        />
-                    </span>
-                    <span v-else class="col-check"></span>
-                    <span class="col-name">
-                        <span class="mod-name-line">
+            <div v-if="expanded" class="mods-overlay-backdrop" @click="expanded = false"></div>
+            <div
+                ref="modsWrapEl"
+                class="mods-wrap"
+                :class="{ 'mods-wrap-expanded': expanded }"
+                :role="expanded ? 'dialog' : undefined"
+                :aria-modal="expanded ? 'true' : undefined"
+                :tabindex="expanded ? -1 : undefined"
+            >
+                <!-- Mod list -->
+                <div class="mods-list-toolbar">
+                    <div v-if="!props.readonly" class="toolbar-actions">
+                        <button type="button" class="btn btn-ghost" :disabled="filteredMods.length === 0" @click="selectAllMods">
+                            Select all
+                        </button>
+                        <button type="button" class="btn btn-ghost" :disabled="checkedIds.size === 0" @click="clearSelection">
+                            Deselect all
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-ghost"
+                            :disabled="filteredMods.length === 0 || lockingAll"
+                            :title="anyLocked ? 'Unlock all versions (always use latest)' : 'Lock all versions to their current release'"
+                            @click="toggleLockAll"
+                        >
+                            {{ anyLocked ? 'Unlock all versions' : 'Lock all versions' }}
+                        </button>
+                    </div>
+                    <div class="toolbar-right">
+                        <span v-if="selectedModId && selectedModDepCount !== null" class="dep-count">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5" />
+                                <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5" />
+                            </svg>
+                            {{ selectedModDepCount }} deps.
+                        </span>
+                        <button
+                            ref="expandBtnEl"
+                            type="button"
+                            class="btn-icon expand-btn"
+                            :title="expanded ? 'Collapse' : 'Expand mods table'"
+                            @click="expanded = !expanded"
+                        >
                             <svg
-                                v-if="highlightedDepIds.has(mod.modId)"
-                                class="dep-icon"
-                                width="12"
-                                height="12"
+                                v-if="!expanded"
+                                width="13"
+                                height="13"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
                                 stroke-width="2"
-                                title="This mod is a dependency of the selected mod"
                             >
-                                <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5" />
-                                <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5" />
-                            </svg>
-                            <span class="mod-name">{{ mod.name }}</span>
-                        </span>
-                        <span class="id-chip">{{ mod.modId }}</span>
-                    </span>
-                    <span class="col-required">
-                        <label class="switch" :title="isRequired(mod) ? 'Required (click to make optional)' : 'Optional (click to make required)'">
-                            <input type="checkbox" :checked="isRequired(mod)" :disabled="props.readonly" @click.stop @change="toggleRequired(mod)" />
-                            <span class="switch-track"><span class="switch-thumb"></span></span>
-                        </label>
-                    </span>
-                    <span class="col-version">
-                        <span class="badge" :class="isLocked(mod) ? 'locked' : 'latest'">{{ isLocked(mod) ? `v${mod.version}` : 'Latest' }}</span>
-                        <button
-                            v-if="!props.readonly"
-                            type="button"
-                            class="btn-icon btn-icon-lock"
-                            :class="{ active: isLocked(mod) }"
-                            :title="isLocked(mod) ? 'Unlock version (always use latest)' : 'Lock to current version'"
-                            @click.stop="toggleLock(mod)"
-                        >
-                            <svg v-if="isLocked(mod)" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="5" y="11" width="14" height="10" rx="2" />
-                                <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                                <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3" />
                             </svg>
                             <svg v-else width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="5" y="11" width="14" height="10" rx="2" />
-                                <path d="M8 11V7a4 4 0 0 1 7.5-2" />
+                                <path d="M18 6L6 18M6 6l12 12" />
                             </svg>
                         </button>
-                    </span>
-                    <span class="col-actions">
-                        <!-- Mobile: the actions collapse into a menu (see the 480px media query). -->
-                        <DropdownMenuRoot>
-                            <DropdownMenuTrigger class="btn-icon row-actions-menu-trigger" title="Mod actions" @click.stop>
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                                    <circle cx="5" cy="12" r="2" />
-                                    <circle cx="12" cy="12" r="2" />
-                                    <circle cx="19" cy="12" r="2" />
-                                </svg>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuPortal>
-                                <DropdownMenuContent class="row-actions-menu" align="end" :sideOffset="4">
-                                    <DropdownMenuItem class="row-actions-item" @select="openWorkshop(mod.modId)">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <circle cx="11" cy="11" r="7" />
-                                            <path d="M21 21l-4.3-4.3" />
-                                        </svg>
-                                        Open in workshop
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem as-child>
-                                        <a
-                                            class="row-actions-item"
-                                            :href="reforgerWorkshopUrl(mod.modId)"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                        >
-                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                                                <path d="M15 3h6v6M10 14L21 3" />
-                                            </svg>
-                                            Open on Reforger Workshop
-                                        </a>
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                        v-if="!props.readonly"
-                                        class="row-actions-item row-actions-item-danger"
-                                        @select="removeMod(mod.modId)"
-                                    >
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
-                                        </svg>
-                                        Remove mod
-                                    </DropdownMenuItem>
-                                </DropdownMenuContent>
-                            </DropdownMenuPortal>
-                        </DropdownMenuRoot>
-
-                        <button type="button" class="btn-icon row-action-inline" title="Open in workshop" @click.stop="openWorkshop(mod.modId)">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="11" cy="11" r="7" />
-                                <path d="M21 21l-4.3-4.3" />
-                            </svg>
-                        </button>
-                        <a
-                            class="btn-icon row-action-inline"
-                            :href="reforgerWorkshopUrl(mod.modId)"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            title="Open on the Reforger Workshop (new tab)"
-                            @click.stop
+                    </div>
+                </div>
+                <div class="mods-list">
+                    <div v-if="localMods.length > 0" class="mods-search">
+                        <svg
+                            class="mods-search-icon"
+                            width="13"
+                            height="13"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
                         >
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                                <path d="M15 3h6v6M10 14L21 3" />
-                            </svg>
-                        </a>
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="M21 21l-4.3-4.3" />
+                        </svg>
+                        <input v-model="modSearchQuery" type="text" class="mods-search-input" placeholder="Filter by name or modId…" />
                         <button
-                            v-if="!props.readonly"
+                            v-if="modSearchQuery"
                             type="button"
-                            class="btn-icon btn-icon-danger row-action-inline"
-                            title="Remove mod"
-                            @click.stop="removeMod(mod.modId)"
+                            class="mods-search-clear"
+                            aria-label="Clear filter"
+                            @click="modSearchQuery = ''"
                         >
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 6L6 18M6 6l12 12" />
+                            </svg>
+                        </button>
+                        <span v-if="modSearchQuery" class="mods-search-count">{{ filteredMods.length }} / {{ localMods.length }}</span>
+                    </div>
+                    <div class="mods-list-head">
+                        <span class="col-check"></span>
+                        <span class="col-name">Mod</span>
+                        <span class="col-required" title="Required">Req.</span>
+                        <span class="col-version">Version</span>
+                        <span class="col-actions"></span>
+                    </div>
+                    <div v-if="localMods.length === 0" class="mods-list-empty">No mods added yet.</div>
+                    <div v-else-if="filteredMods.length === 0" class="mods-list-empty">No mods match "{{ modSearchQuery }}".</div>
+                    <div
+                        v-for="mod in filteredMods"
+                        :key="mod.modId"
+                        class="mods-list-row"
+                        :class="{ selected: selectedModId === mod.modId, 'is-dependency': highlightedDepIds.has(mod.modId) }"
+                        :title="mod.modId"
+                        @click="selectMod(mod)"
+                    >
+                        <span v-if="!props.readonly" class="col-check">
+                            <input
+                                type="checkbox"
+                                class="checkbox"
+                                title="Select mod"
+                                :checked="isChecked(mod.modId)"
+                                @click.stop
+                                @change="toggleChecked(mod.modId)"
+                            />
+                        </span>
+                        <span v-else class="col-check"></span>
+                        <span class="col-name">
+                            <span class="mod-name-line">
+                                <svg
+                                    v-if="highlightedDepIds.has(mod.modId)"
+                                    class="dep-icon"
+                                    width="12"
+                                    height="12"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    title="This mod is a dependency of the selected mod"
+                                >
+                                    <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5" />
+                                    <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5" />
+                                </svg>
+                                <span class="mod-name">{{ mod.name }}</span>
+                            </span>
+                            <span class="id-chip">{{ mod.modId }}</span>
+                        </span>
+                        <span class="col-required">
+                            <label
+                                class="switch"
+                                :title="isRequired(mod) ? 'Required (click to make optional)' : 'Optional (click to make required)'"
+                            >
+                                <input
+                                    type="checkbox"
+                                    :checked="isRequired(mod)"
+                                    :disabled="props.readonly"
+                                    @click.stop
+                                    @change="toggleRequired(mod)"
+                                />
+                                <span class="switch-track"><span class="switch-thumb"></span></span>
+                            </label>
+                        </span>
+                        <span class="col-version">
+                            <span class="badge" :class="isLocked(mod) ? 'locked' : 'latest'">{{
+                                isLocked(mod) ? `v${mod.version}` : 'Latest'
+                            }}</span>
+                            <button
+                                v-if="!props.readonly"
+                                type="button"
+                                class="btn-icon btn-icon-lock"
+                                :class="{ active: isLocked(mod) }"
+                                :title="isLocked(mod) ? 'Unlock version (always use latest)' : 'Lock to current version'"
+                                @click.stop="toggleLock(mod)"
+                            >
+                                <svg
+                                    v-if="isLocked(mod)"
+                                    width="13"
+                                    height="13"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                >
+                                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                                </svg>
+                                <svg v-else width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="5" y="11" width="14" height="10" rx="2" />
+                                    <path d="M8 11V7a4 4 0 0 1 7.5-2" />
+                                </svg>
+                            </button>
+                        </span>
+                        <span class="col-actions">
+                            <!-- Mobile: the actions collapse into a menu (see the 480px media query). -->
+                            <DropdownMenuRoot>
+                                <DropdownMenuTrigger class="btn-icon row-actions-menu-trigger" title="Mod actions" @click.stop>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                                        <circle cx="5" cy="12" r="2" />
+                                        <circle cx="12" cy="12" r="2" />
+                                        <circle cx="19" cy="12" r="2" />
+                                    </svg>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuPortal>
+                                    <DropdownMenuContent class="row-actions-menu" align="end" :sideOffset="4">
+                                        <DropdownMenuItem class="row-actions-item" @select="openWorkshop(mod.modId)">
+                                            <svg
+                                                width="13"
+                                                height="13"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <circle cx="11" cy="11" r="7" />
+                                                <path d="M21 21l-4.3-4.3" />
+                                            </svg>
+                                            Open in workshop
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem as-child>
+                                            <a
+                                                class="row-actions-item"
+                                                :href="reforgerWorkshopUrl(mod.modId)"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                            >
+                                                <svg
+                                                    width="13"
+                                                    height="13"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                >
+                                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                                    <path d="M15 3h6v6M10 14L21 3" />
+                                                </svg>
+                                                Open on Reforger Workshop
+                                            </a>
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem
+                                            v-if="!props.readonly"
+                                            class="row-actions-item row-actions-item-danger"
+                                            @select="removeMod(mod.modId)"
+                                        >
+                                            <svg
+                                                width="13"
+                                                height="13"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2"
+                                            >
+                                                <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+                                            </svg>
+                                            Remove mod
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenuPortal>
+                            </DropdownMenuRoot>
+
+                            <button
+                                type="button"
+                                class="btn-icon row-action-inline"
+                                title="Open in workshop"
+                                @click.stop="openWorkshop(mod.modId)"
+                            >
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="7" />
+                                    <path d="M21 21l-4.3-4.3" />
+                                </svg>
+                            </button>
+                            <a
+                                class="btn-icon row-action-inline"
+                                :href="reforgerWorkshopUrl(mod.modId)"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Open on the Reforger Workshop (new tab)"
+                                @click.stop
+                            >
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                    <path d="M15 3h6v6M10 14L21 3" />
+                                </svg>
+                            </a>
+                            <button
+                                v-if="!props.readonly"
+                                type="button"
+                                class="btn-icon btn-icon-danger row-action-inline"
+                                title="Remove mod"
+                                @click.stop="removeMod(mod.modId)"
+                            >
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
+                                </svg>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Add mod fields -->
+                <div v-if="!props.readonly" class="add-mod-fields">
+                    <div class="add-mod-row">
+                        <label class="add-mod-label">modId</label>
+                        <input :id="modIdInputId" class="input" type="text" @paste="onModIdPaste" />
+                    </div>
+                    <div class="add-mod-row">
+                        <label class="add-mod-label">name</label>
+                        <input :id="nameInputId" class="input" type="text" />
+                    </div>
+                    <div class="add-mod-row">
+                        <label class="add-mod-label">version <span class="optional">(optional)</span></label>
+                        <input :id="versionInputId" class="input" type="text" />
+                    </div>
+                    <div class="add-mod-row">
+                        <label class="add-mod-label">required <span class="optional">(optional)</span></label>
+                        <input :id="requiredInputId" class="checkbox" type="checkbox" checked />
+                    </div>
+                </div>
+
+                <!-- Action clusters -->
+                <div v-if="!props.readonly" class="mods-actions">
+                    <!-- Add / Delete -->
+                    <div class="btn-group">
+                        <button class="btn" type="button" @click="addMod">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            Add mod
+                        </button>
+                        <button class="btn btn-danger" type="button" :disabled="checkedIds.size === 0" @click="removeChecked">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
                             </svg>
+                            Delete selected
                         </button>
-                    </span>
-                </div>
-            </div>
+                    </div>
 
-            <!-- Add mod fields -->
-            <div v-if="!props.readonly" class="add-mod-fields">
-                <div class="add-mod-row">
-                    <label class="add-mod-label">modId</label>
-                    <input :id="modIdInputId" class="input" type="text" @paste="onModIdPaste" />
-                </div>
-                <div class="add-mod-row">
-                    <label class="add-mod-label">name</label>
-                    <input :id="nameInputId" class="input" type="text" />
-                </div>
-                <div class="add-mod-row">
-                    <label class="add-mod-label">version <span class="optional">(optional)</span></label>
-                    <input :id="versionInputId" class="input" type="text" />
-                </div>
-                <div class="add-mod-row">
-                    <label class="add-mod-label">required <span class="optional">(optional)</span></label>
-                    <input :id="requiredInputId" class="checkbox" type="checkbox" checked />
-                </div>
-            </div>
-
-            <!-- Action clusters -->
-            <div v-if="!props.readonly" class="mods-actions">
-                <!-- Add / Delete -->
-                <div class="btn-group">
-                    <button class="btn" type="button" @click="addMod">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 5v14M5 12h14" />
-                        </svg>
-                        Add mod
-                    </button>
-                    <button class="btn btn-danger" type="button" :disabled="checkedIds.size === 0" @click="removeChecked">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
-                        </svg>
-                        Delete selected
-                    </button>
-                </div>
-
-                <!-- Workshop search -->
+                    <!-- Workshop search -->
                     <button class="btn" type="button" :class="{ 'has-panel': showWorkshopPanel }" @click="openWorkshop()">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="11" cy="11" r="7" />
@@ -857,108 +920,108 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                         Search workshop
                     </button>
 
-                <!-- Import / Export modset -->
-                <div class="btn-group">
-                    <button class="btn" type="button" :class="{ 'has-panel': showImportPanel }" @click="openImport">
-                        <svg
-                            width="13"
-                            height="13"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 10 12 15 17 10" />
-                            <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Import modset
-                    </button>
-                    <button class="btn" type="button" :class="{ 'has-panel': showExportPanel }" @click="openExport">
-                        <svg
-                            width="13"
-                            height="13"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="7 14 12 9 17 14" />
-                            <line x1="12" y1="9" x2="12" y2="21" />
-                        </svg>
-                        Export modset
-                    </button>
+                    <!-- Import / Export modset -->
+                    <div class="btn-group">
+                        <button class="btn" type="button" :class="{ 'has-panel': showImportPanel }" @click="openImport">
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            Import modset
+                        </button>
+                        <button class="btn" type="button" :class="{ 'has-panel': showExportPanel }" @click="openExport">
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 14 12 9 17 14" />
+                                <line x1="12" y1="9" x2="12" y2="21" />
+                            </svg>
+                            Export modset
+                        </button>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Import panel -->
-            <div v-if="showImportPanel" class="modset-panel">
-                <div class="modset-panel-head">
-                    <span class="modset-panel-title">Import modeset</span>
-                    <button class="btn btn-ghost" type="button" @click="showImportPanel = false">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 6L6 18M6 6l12 12" />
-                        </svg>
-                    </button>
+                <!-- Import panel -->
+                <div v-if="showImportPanel" class="modset-panel">
+                    <div class="modset-panel-head">
+                        <span class="modset-panel-title">Import modeset</span>
+                        <button class="btn btn-ghost" type="button" @click="showImportPanel = false">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 6L6 18M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="modset-panel-desc">Paste a modset JSON array (without outer brackets) from Arma Reforger.</p>
+                    <textarea v-model="importText" class="modset-textarea" placeholder='{ "modId": "...", "name": "..." },' />
+                    <div class="modset-panel-foot">
+                        <button class="btn btn-ghost" type="button" @click="showImportPanel = false">Cancel</button>
+                        <button class="btn btn-primary" type="button" @click="importModset">Apply</button>
+                    </div>
                 </div>
-                <p class="modset-panel-desc">Paste a modset JSON array (without outer brackets) from Arma Reforger.</p>
-                <textarea v-model="importText" class="modset-textarea" placeholder='{ "modId": "...", "name": "..." },' />
-                <div class="modset-panel-foot">
-                    <button class="btn btn-ghost" type="button" @click="showImportPanel = false">Cancel</button>
-                    <button class="btn btn-primary" type="button" @click="importModset">Apply</button>
-                </div>
-            </div>
 
-            <!-- Export panel -->
-            <div v-if="showExportPanel" class="modset-panel">
-                <div class="modset-panel-head">
-                    <span class="modset-panel-title">Export modeset</span>
-                    <button class="btn btn-ghost" type="button" @click="showExportPanel = false">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 6L6 18M6 6l12 12" />
-                        </svg>
-                    </button>
+                <!-- Export panel -->
+                <div v-if="showExportPanel" class="modset-panel">
+                    <div class="modset-panel-head">
+                        <span class="modset-panel-title">Export modeset</span>
+                        <button class="btn btn-ghost" type="button" @click="showExportPanel = false">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 6L6 18M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <p class="modset-panel-desc">Copy this into Arma Reforger's modset field (no outer brackets).</p>
+                    <textarea class="modset-textarea" :value="exportText" readonly />
+                    <div class="modset-panel-foot">
+                        <button class="btn btn-primary" type="button" @click="showExportPanel = false">Done</button>
+                    </div>
                 </div>
-                <p class="modset-panel-desc">Copy this into Arma Reforger's modset field (no outer brackets).</p>
-                <textarea class="modset-textarea" :value="exportText" readonly />
-                <div class="modset-panel-foot">
-                    <button class="btn btn-primary" type="button" @click="showExportPanel = false">Done</button>
-                </div>
-            </div>
 
-            <!-- Workshop search overlay -->
-            <DialogRoot v-model:open="showWorkshopPanel">
-                <DialogPortal>
-                    <DialogOverlay class="workshop-dialog-overlay" />
-                    <DialogContent class="workshop-dialog-content">
-                        <div class="modset-panel-head">
-                            <DialogTitle class="modset-panel-title">Search workshop</DialogTitle>
-                            <DialogClose class="btn btn-ghost" type="button">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="M18 6L6 18M6 6l12 12" />
-                                </svg>
-                            </DialogClose>
-                        </div>
-                        <div class="workshop-panel-body">
-                            <WorkshopBrowser
-                                :selectable="!props.readonly"
-                                :missionSelectable="!props.readonly"
-                                :installed-mod-ids="localModIds"
-                                :assetId="workshopAssetId"
-                                @detailChange="workshopAssetId = $event"
-                                @select="addFromWorkshop"
-                                @set-mission="onSetMission"
-                            />
-                        </div>
-                    </DialogContent>
-                </DialogPortal>
-            </DialogRoot>
-        </div>
+                <!-- Workshop search overlay -->
+                <DialogRoot v-model:open="showWorkshopPanel">
+                    <DialogPortal>
+                        <DialogOverlay class="workshop-dialog-overlay" />
+                        <DialogContent class="workshop-dialog-content">
+                            <div class="modset-panel-head">
+                                <DialogTitle class="modset-panel-title">Search workshop</DialogTitle>
+                                <DialogClose class="btn btn-ghost" type="button">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M18 6L6 18M6 6l12 12" />
+                                    </svg>
+                                </DialogClose>
+                            </div>
+                            <div class="workshop-panel-body">
+                                <WorkshopBrowser
+                                    :selectable="!props.readonly"
+                                    :missionSelectable="!props.readonly"
+                                    :installed-mod-ids="localModIds"
+                                    :assetId="workshopAssetId"
+                                    @detailChange="workshopAssetId = $event"
+                                    @select="addFromWorkshop"
+                                    @set-mission="onSetMission"
+                                />
+                            </div>
+                        </DialogContent>
+                    </DialogPortal>
+                </DialogRoot>
+            </div>
         </Teleport>
     </div>
 </template>

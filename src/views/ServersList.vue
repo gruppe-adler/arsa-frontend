@@ -127,8 +127,8 @@ onMounted(async () => {
             <div>
                 <h1>Servers</h1>
                 <p>
-                    Manage Arma Reforger server instances. Start, stop, clone, or inspect logs and statistics. Drag a server's
-                    handle onto another to reorder or cluster it.
+                    Manage Arma Reforger server instances. Start, stop, clone, or inspect logs and statistics. Drag a server's handle onto
+                    another to reorder or cluster it.
                 </p>
             </div>
             <div class="page-actions">
