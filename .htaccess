@@ -12,6 +12,9 @@
     RewriteEngine On
     RewriteBase /
     RewriteRule ^index\.html$ - [L]
+    # Missing build files answer 404, not the app: a tab still running an older build then
+    # notices that a view's JS or CSS is gone, and loads the page in full.
+    RewriteCond %{REQUEST_URI} !^/assets/
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule . /index.html [L]
