@@ -13,8 +13,9 @@ const props = defineProps({
 const emit = defineEmits<{ violation: [isViolating: boolean] }>();
 
 const model = defineModel<object>({ required: true });
-// The text as typed, kept by the parent: switching settings tabs unmounts this field, and invalid
-// text never reaches the model. Without it, an invalid edit would be dropped without a word.
+// Invalid text as typed, kept by the parent: switching settings tabs unmounts this field, and
+// invalid text never reaches the model. Without it, an invalid edit would be dropped without a word.
+// The parent drops it when the model is replaced from outside, e.g. by a config upload.
 const draft = defineModel<string>('draft');
 
 const missionHeader = ref<string>(draft.value ?? format(model.value));
@@ -40,8 +41,8 @@ function parseObject(text: string): object | undefined {
 
 // Only valid JSON objects are written back to the model; anything else is reported as a violation.
 watch(missionHeader, text => {
-    draft.value = text;
     const parsed = parseObject(text);
+    draft.value = parsed ? undefined : text;
     if (parsed) {
         model.value = parsed;
     }
@@ -49,6 +50,19 @@ watch(missionHeader, text => {
         invalid.value = !parsed;
         emit('violation', invalid.value);
     }
+});
+
+// The model replaced from outside, e.g. by a config upload: show it instead of the text typed
+// before. Writes from the watcher above already match the text.
+watch(model, value => {
+    const parsed = parseObject(missionHeader.value);
+    if (parsed && JSON.stringify(parsed) === JSON.stringify(value)) {
+        return;
+    }
+    missionHeader.value = format(value);
+    // The parent dropped the violation along with the old text, so report the new text's, even
+    // if it is as invalid as the old one was.
+    emit('violation', parseObject(missionHeader.value) === undefined);
 });
 </script>
 

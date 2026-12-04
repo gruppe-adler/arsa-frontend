@@ -27,7 +27,7 @@ const props = defineProps({
 const server = defineModel<Server>('server', { required: true });
 const inputViolationCounter = defineModel<number>('inputViolationCounter', { required: true });
 
-// The missionHeader text as typed, so an invalid edit survives switching settings tabs.
+// Invalid missionHeader text as typed, so an invalid edit survives switching settings tabs.
 const missionHeaderDraft = ref<string>();
 
 // Starts coupled whenever the two names already match (fresh servers, or existing
@@ -42,7 +42,17 @@ watch(
     () => server.value,
     newServer => {
         namesCoupled.value = newServer.name === newServer.config.game.name;
+    }
+);
+
+// A new missionHeader from outside (another server, a config upload) replaces an invalid edit,
+// even while the field is unmounted on another tab. The field itself writes only valid text, for
+// which it keeps no draft and reports no violation, so this doesn't drop anything it typed.
+watch(
+    () => server.value.config.game.gameProperties?.missionHeader,
+    () => {
         missionHeaderDraft.value = undefined;
+        setViolation('gameProperties.missionHeader', 'settings', 'advanced', false);
     }
 );
 
