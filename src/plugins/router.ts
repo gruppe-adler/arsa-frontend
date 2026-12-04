@@ -34,13 +34,15 @@ const router = createRouter({
     routes
 });
 
-// After a deploy, a tab still running the old build asks for view chunks that no longer exist.
-// Load the target page in full instead, which picks up the new build. Only once per target: if the
-// chunk fails again after that (deploy not finished, network down), reloading would loop forever.
+// After a deploy, a tab still running the old build asks for view chunks that no longer exist: the
+// view's JS (a TypeError, worded differently per browser) or its CSS (an Error from Vite's preload
+// helper). Load the target page in full instead, which picks up the new build. Only once per
+// target: if the chunk fails again after that (deploy not finished, network down), reloading would
+// loop forever.
 const CHUNK_RELOAD_KEY = 'arsa-chunk-reload';
 
 router.onError((error: unknown, to) => {
-    if (!(error instanceof TypeError && /dynamically imported module|module script/i.test(error.message))) {
+    if (!(error instanceof Error && /dynamically imported module|module script|Unable to preload CSS/i.test(error.message))) {
         return;
     }
     if (sessionStorage.getItem(CHUNK_RELOAD_KEY) === to.fullPath) {
