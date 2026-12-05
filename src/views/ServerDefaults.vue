@@ -81,6 +81,7 @@ function save() {
             v-model:inputViolationCounter="inputViolationCounter"
             v-model:server="server"
             :tab="activeTab as SettingOrModTab"
+            hideGeneratedPasswords
         />
 
         <div class="form-toolbar">

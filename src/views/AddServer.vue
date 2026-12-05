@@ -12,6 +12,7 @@ import { SettingOrModTab } from '../utils/type.ts';
 import { usePortGroupsStore } from '../stores/portGroups';
 import { useSettingsStore } from '../stores/settings';
 import { applyPortGroup, portGroupForNewServer } from '../utils/portGroups';
+import { generatePassword, randomizePasswords } from '../utils/passwords';
 
 const router = useRouter();
 const serversStore = useServersStore();
@@ -19,6 +20,11 @@ const defaultsStore = useDefaultsStore();
 // Deep copy, so filling in the form (and assigning a port group) doesn't change the defaults it started from.
 const copy = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 const server = ref<Server>(copy(defaultServer));
+randomizePasswords(server.value.config);
+// The shared join and admin passwords come from the backend defaults. Until they load, or if they
+// can't be reached, use a random join password rather than an empty one, which would make the
+// server public. The admin password stays empty, which turns admin login off.
+server.value.config.game.password = generatePassword();
 const inputViolationCounter = ref(0);
 
 const portGroupsStore = usePortGroupsStore();
@@ -51,6 +57,7 @@ defaultsStore
             config: copy(defaults.config),
             startupParameters: copy(defaults.startupParameters)
         };
+        randomizePasswords(server.value.config);
     })
     .catch(() => {
         // Keep the bundled static defaults.
