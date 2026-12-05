@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref, useId, watch } from 'vue';
 import { PopoverRoot, PopoverTrigger, PopoverPortal, PopoverContent } from 'reka-ui';
 import { Asset, GetWorkshopSort, ScenarioEntry } from '../api/model';
 import { useWorkshopStore } from '../stores/workshop';
@@ -24,6 +24,8 @@ const emit = defineEmits<{
 }>();
 
 const store = useWorkshopStore();
+const searchInputId = useId();
+const sortSelectId = useId();
 
 const searchInput = ref('');
 const sort = ref<GetWorkshopSort>('newest');
@@ -250,7 +252,14 @@ function scenariosFor(asset: Asset): ScenarioEntry[] {
                         <circle cx="11" cy="11" r="7" />
                         <path d="M21 21l-4.3-4.3" />
                     </svg>
-                    <input v-model="searchInput" class="search-input" type="text" placeholder="Search the Arma Reforger Workshop…" />
+                    <label class="sr-only" :for="searchInputId">Search the workshop</label>
+                    <input
+                        :id="searchInputId"
+                        v-model="searchInput"
+                        class="search-input"
+                        type="text"
+                        placeholder="Search the Arma Reforger Workshop…"
+                    />
                     <button
                         v-if="searchInput"
                         type="button"
@@ -263,7 +272,8 @@ function scenariosFor(asset: Asset): ScenarioEntry[] {
                         </svg>
                     </button>
                 </div>
-                <select v-model="sort" class="select-input sort-select" @change="onSubmit">
+                <label class="sr-only" :for="sortSelectId">Sort by</label>
+                <select :id="sortSelectId" v-model="sort" class="select-input sort-select" @change="onSubmit">
                     <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
                 </select>
                 <button class="btn btn-primary search-btn" type="submit">Search</button>

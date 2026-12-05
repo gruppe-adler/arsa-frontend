@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { useId } from 'vue';
 import { SelectRoot, SelectTrigger, SelectValue, SelectPortal, SelectContent, SelectViewport, SelectItem, SelectItemText } from 'reka-ui';
 import InfoTooltip from './InfoTooltip.vue';
+
+// Links the label to its field.
+const controlId = useId();
 
 const props = defineProps({
     readonly: Boolean,
@@ -14,12 +18,12 @@ const model = defineModel<string>({ required: true });
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label">
+        <label class="form-input-label" :for="controlId">
             {{ name }}
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
         <SelectRoot v-model="model" :disabled="props.readonly">
-            <SelectTrigger class="select-input select-trigger">
+            <SelectTrigger :id="controlId" class="select-input select-trigger">
                 <SelectValue />
                 <svg
                     width="12"

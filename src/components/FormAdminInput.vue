@@ -112,7 +112,7 @@ onMounted(async () => {
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label">
+        <label class="form-input-label" :for="selectId">
             {{ name }}
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
@@ -123,6 +123,7 @@ onMounted(async () => {
                 </option>
             </select>
             <div class="multiselect-controls">
+                <label class="sr-only" :for="inputId">Add to {{ name }}</label>
                 <input :id="inputId" class="input" type="text" :disabled="props.readonly" />
                 <div class="btn-group">
                     <button class="btn" type="button" :disabled="props.readonly" @click="addItem()">Add</button>
@@ -130,7 +131,13 @@ onMounted(async () => {
                 </div>
             </div>
             <div class="player-selector-controls">
-                <Combobox v-model="selectedPlayer" :options="playerNames" :readonly="props.readonly" placeholder="Search players..." />
+                <Combobox
+                    v-model="selectedPlayer"
+                    :options="playerNames"
+                    :readonly="props.readonly"
+                    placeholder="Search players..."
+                    label="Search known players"
+                />
                 <button class="btn" type="button" :disabled="props.readonly || !selectedPlayer" @click="addPlayerFromCombobox()">
                     Add Player
                 </button>

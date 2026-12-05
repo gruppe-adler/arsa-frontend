@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, useId, watch } from 'vue';
 import { getRconBans, getRconPlayers, postRconBan, postRconKick, postRconUnban } from '../api/backend';
 import { BanEntry, RconPlayer } from '../api/model';
 import { useAuthStore } from '../stores/auth';
@@ -204,6 +204,9 @@ function formatTime(time: string): string {
 }
 
 const unbanId = ref('');
+const unbanInputId = useId();
+const banDurationId = useId();
+const banReasonId = useId();
 const unbanIdValid = computed(() => /^[A-Za-z0-9-]+$/.test(unbanId.value.trim()));
 
 async function unban(identityId: string) {
@@ -286,7 +289,7 @@ watch(
                     <div class="dialog-fields">
                         <label class="dialog-field">
                             <span>Duration</span>
-                            <select v-model.number="banDurationSecs" class="select-input">
+                            <select :id="banDurationId" v-model.number="banDurationSecs" class="select-input">
                                 <option v-for="duration in banDurations" :key="duration.secs" :value="duration.secs">
                                     {{ duration.label }}
                                 </option>
@@ -294,7 +297,7 @@ watch(
                         </label>
                         <label class="dialog-field">
                             <span>Reason <span class="muted">(optional, shown to the player)</span></span>
-                            <input v-model="banReason" class="input" type="text" :maxlength="MAX_REASON_LENGTH" />
+                            <input :id="banReasonId" v-model="banReason" class="input" type="text" :maxlength="MAX_REASON_LENGTH" />
                         </label>
                     </div>
                 </Dialog>
@@ -358,7 +361,8 @@ watch(
         </div>
         <div v-else-if="bans !== null" class="empty-box">No players are banned on this server.</div>
         <form class="unban-form" @submit.prevent="unbanIdValid && unban(unbanId.trim())">
-            <input v-model="unbanId" class="input mono" type="text" placeholder="Identity ID" aria-label="Identity ID to unban" />
+            <label class="sr-only" :for="unbanInputId">Identity ID to unban</label>
+            <input :id="unbanInputId" v-model="unbanId" class="input mono" type="text" placeholder="Identity ID" />
             <button class="btn" type="submit" :disabled="!unbanIdValid">Unban</button>
         </form>
         <p class="hint">Reason, duration and admin are only known for bans made in ARSA.</p>

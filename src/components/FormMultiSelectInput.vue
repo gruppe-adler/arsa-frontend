@@ -15,7 +15,7 @@ const selectId = uuidv4();
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label">
+        <label class="form-input-label" :for="selectId">
             {{ name }}
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>

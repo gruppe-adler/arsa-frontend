@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, useId, watch } from 'vue';
 import InfoTooltip from './InfoTooltip.vue';
 import { Branch, ScenarioEntry, type Mod } from '../api/model';
 import { useScenarioStore } from '../stores/scenarios.ts';
+
+// Links the label to its field.
+const controlId = useId();
 
 const scenarioStore = useScenarioStore();
 
@@ -89,7 +92,7 @@ onMounted(loadMissions);
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label">
+        <label class="form-input-label" :for="controlId">
             {{ name }}
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
@@ -97,8 +100,9 @@ onMounted(loadMissions);
         <div class="mission-select-control">
             <div v-if="loading" class="mission-select-status">Loading missions...</div>
             <div v-else-if="error" class="mission-select-status mission-select-error">{{ error }}</div>
-            <div v-else>
-                <select v-model="selectedMission" :disabled="props.readonly || !available">
+            <!-- Hidden rather than left out while loading, so the label always has its select. -->
+            <div v-show="!loading && !error">
+                <select :id="controlId" v-model="selectedMission" :disabled="props.readonly || !available">
                     <option value="" disabled>Select a vanilla mission or a mission from installed mods</option>
                     <option v-for="mission in missions" :key="mission.path" :value="mission.path">
                         {{ mission.name }}

@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, useId, watch } from 'vue';
 import InfoTooltip from './InfoTooltip.vue';
+
+// Links the label to its field.
+const controlId = useId();
 
 const props = defineProps({
     readonly: Boolean,
@@ -42,12 +45,13 @@ watch(
 
 <template>
     <div class="form-input-container" :data-field-id="fieldId">
-        <label class="form-input-label">
+        <label class="form-input-label" :for="controlId">
             {{ name }}
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
         <div v-if="props.pasteValue !== undefined" class="text-input-row">
             <input
+                :id="controlId"
                 v-model.trim="model"
                 type="text"
                 :maxlength="length"
@@ -80,6 +84,7 @@ watch(
         </div>
         <input
             v-else
+            :id="controlId"
             v-model.trim="model"
             type="text"
             :maxlength="length"

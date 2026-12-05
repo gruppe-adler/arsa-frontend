@@ -75,7 +75,7 @@ onMounted(() => selectAll());
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label">
+        <label class="form-input-label" :for="selectId">
             {{ name }}
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
@@ -84,6 +84,7 @@ onMounted(() => selectAll());
                 <option v-for="option in localOptions" :key="option" :value="option">{{ option }}</option>
             </select>
             <div class="multiselect-controls">
+                <label class="sr-only" :for="inputId">Add to {{ name }}</label>
                 <input :id="inputId" class="input" type="text" :disabled="props.readonly" />
                 <div class="btn-group">
                     <button class="btn" type="button" :disabled="props.readonly" @click="addItem()">Add</button>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import { useServersStore } from '../stores/servers';
 import { TreeRoot } from 'reka-ui';
 
@@ -19,6 +19,7 @@ const expanded = ref<Record<string, boolean>>({});
 const selected = ref<string | null>(null);
 const fileContent = ref('');
 const editedContent = ref('');
+const editorId = useId();
 const saving = ref(false);
 
 function buildTree(paths: string[]) {
@@ -173,7 +174,9 @@ watch(
                 </div>
 
                 <div class="editor-body">
+                    <label class="sr-only" :for="editorId">{{ selected ? `Content of ${selected}` : 'File content' }}</label>
                     <textarea
+                        :id="editorId"
                         v-model="editedContent"
                         :placeholder="selected ? '' : 'Select a file to edit'"
                         class="editor-textarea"

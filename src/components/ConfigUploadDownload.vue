@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, useId } from 'vue';
 import Ajv from 'ajv';
 import ajvFormats from 'ajv-formats';
 import ajvKeywords from 'ajv-keywords';
@@ -14,6 +14,8 @@ const ajv = new Ajv({ allErrors: true, useDefaults: true });
 ajvFormats(ajv);
 ajvKeywords(ajv);
 const validate = ajv.compile(arsConfigSchema);
+
+const fileInputId = useId();
 
 const server = defineModel<Server>('server', { required: true });
 
@@ -120,7 +122,7 @@ function uploadConfig() {
                 <line x1="12" y1="9" x2="12" y2="21" />
             </svg>
             {{ hasFile ? file!.name : 'Import config' }}
-            <input ref="fileSelector" type="file" accept="application/json" @change="onFileChanged" />
+            <input :id="fileInputId" ref="fileSelector" type="file" accept="application/json" @change="onFileChanged" />
         </label>
         <button class="btn" type="button" :disabled="!hasFile" @click="uploadConfig">Apply</button>
     </div>

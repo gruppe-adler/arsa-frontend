@@ -64,7 +64,7 @@ watch(
 
 <template>
     <div class="form-input-container" :data-field-id="fieldId">
-        <label class="form-input-label">
+        <label class="form-input-label" :for="inputId">
             {{ name }}
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
