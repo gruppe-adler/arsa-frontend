@@ -44,12 +44,14 @@ function uploadConfig() {
             let json: ServerConfig = defaultConfig;
             try {
                 json = JSON.parse(content);
-            } catch {
+            } catch (error) {
                 toast.error('Not valid JSON', 'See browser console for details.');
+                console.error(error);
                 return;
             }
             if (!validate(json)) {
                 toast.error('JSON validation failed', 'See browser console for details.');
+                console.error(validate.errors);
             } else {
                 server.value.config = json;
             }

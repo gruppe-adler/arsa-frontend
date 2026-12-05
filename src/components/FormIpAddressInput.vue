@@ -1,6 +1,5 @@
 <script setup lang="ts">
-
-import { ref, watch } from "vue";
+import { ref, watch } from 'vue';
 import { isIPv4 } from 'is-ip';
 import { useServersStore } from '../stores/servers';
 import InfoTooltip from './InfoTooltip.vue';
@@ -20,19 +19,19 @@ const model = defineModel<string>({ required: true });
 
 const violation = ref(false);
 
-const style = ref("");
+const style = ref('');
 
 watch(
     model,
-    (value) => {
+    value => {
         if (!isIPv4(value)) {
-            style.value = "background: rgba(255,0,0,0.5);";
+            style.value = 'background: rgba(255,0,0,0.5);';
             if (!violation.value) {
                 violation.value = true;
                 emit('violation', true);
             }
         } else {
-            style.value = "";
+            style.value = '';
             if (violation.value) {
                 violation.value = false;
                 emit('violation', false);
@@ -43,9 +42,8 @@ watch(
 );
 
 async function getPublicIp(): Promise<void> {
-    model.value = await serversStore.getPublicIp()
+    model.value = await serversStore.getPublicIp();
 }
-
 </script>
 
 <template>
@@ -55,12 +53,8 @@ async function getPublicIp(): Promise<void> {
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </label>
         <div class="form-custom-input">
-            <input
-v-model="model" class="ip-address-input" type="text" :disabled="props.readonly"
-                :style="style">
-            <button
-class="form-input-button" type="button" :disabled="props.readonly"
-                @click="getPublicIp">Auto</button>
+            <input v-model="model" class="ip-address-input" type="text" :disabled="props.readonly" :style="style" />
+            <button class="form-input-button" type="button" :disabled="props.readonly" @click="getPublicIp">Auto</button>
         </div>
     </div>
 </template>

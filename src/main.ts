@@ -13,7 +13,9 @@ app.use(router);
 
 const bootstrap = async () => {
     const auth = useAuthStore();
-    await auth.init();
+    // Views are loaded on demand: wait for the first route, so App sees its meta when it mounts.
+    // A failed navigation still mounts the app.
+    await Promise.all([auth.init(), router.isReady().catch(() => undefined)]);
     app.mount('#app');
 };
 

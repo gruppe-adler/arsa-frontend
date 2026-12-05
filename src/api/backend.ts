@@ -158,7 +158,7 @@ export const getLogoutUrl = () => {
 export const logout = async (options?: Parameters<typeof customFetch>[1]): Promise<logoutResponse> => {
     return customFetch<logoutResponse>(getLogoutUrl(), {
         ...options,
-        method: 'GET'
+        method: 'POST'
     });
 };
 
@@ -495,24 +495,24 @@ export const getPublicIp = async (options?: Parameters<typeof customFetch>[1]): 
     });
 };
 
-export type getPullImageResponse200 = {
+export type postPullImageResponse200 = {
     data: SuccessResponse;
     status: 200;
 };
 
-export type getPullImageResponseSuccess = getPullImageResponse200 & {
+export type postPullImageResponseSuccess = postPullImageResponse200 & {
     headers: Headers;
 };
-export type getPullImageResponse = getPullImageResponseSuccess;
+export type postPullImageResponse = postPullImageResponseSuccess;
 
-export const getGetPullImageUrl = (branch: Branch) => {
+export const getPostPullImageUrl = (branch: Branch) => {
     return `/api/v2/pull/image/${branch}`;
 };
 
-export const getPullImage = async (branch: Branch, options?: Parameters<typeof customFetch>[1]): Promise<getPullImageResponse> => {
-    return customFetch<getPullImageResponse>(getGetPullImageUrl(branch), {
+export const postPullImage = async (branch: Branch, options?: Parameters<typeof customFetch>[1]): Promise<postPullImageResponse> => {
+    return customFetch<postPullImageResponse>(getPostPullImageUrl(branch), {
         ...options,
-        method: 'GET'
+        method: 'POST'
     });
 };
 
@@ -1430,7 +1430,7 @@ export const getStartServerUrl = (id: string) => {
 export const startServer = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<startServerResponse> => {
     return customFetch<startServerResponse>(getStartServerUrl(id), {
         ...options,
-        method: 'GET'
+        method: 'POST'
     });
 };
 
@@ -1490,7 +1490,7 @@ export const getStopServerUrl = (id: string) => {
 export const stopServer = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<stopServerResponse> => {
     return customFetch<stopServerResponse>(getStopServerUrl(id), {
         ...options,
-        method: 'GET'
+        method: 'POST'
     });
 };
 

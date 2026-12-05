@@ -171,7 +171,10 @@ async function checkAssets(assets: Asset[]) {
                 try {
                     const detail = await store.getDetail(asset.id);
                     if (needsScenarios) {
-                        scenarioCheck.set(asset.id, (detail?.version_detail.scenarios ?? []).map(s => ({ name: s.name, path: s.gameId })));
+                        scenarioCheck.set(
+                            asset.id,
+                            (detail?.version_detail.scenarios ?? []).map(s => ({ name: s.name, path: s.gameId }))
+                        );
                     }
                     if (needsDeps) {
                         depIdsCache.set(asset.id, depIdsOf(detail));
@@ -232,35 +235,22 @@ function scenariosFor(asset: Asset): ScenarioEntry[] {
             v-else-if="selectedAsset"
             :asset="selectedAsset"
             :selectable="selectable"
-            :mission-selectable="missionSelectable"
-            :installed-mod-ids="installedModIds"
+            :missionSelectable="missionSelectable"
+            :installedModIds="installedModIds"
             @back="closeDetail"
             @select="emit('select', $event)"
-            @set-mission="emit('setMission', $event)"
+            @setMission="emit('setMission', $event)"
         />
 
         <!-- Search + results -->
         <template v-else>
             <form class="search-bar" @submit.prevent="onSubmit">
                 <div class="search-field">
-                    <svg
-                        class="search-icon"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                    >
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="11" cy="11" r="7" />
                         <path d="M21 21l-4.3-4.3" />
                     </svg>
-                    <input
-                        v-model="searchInput"
-                        class="search-input"
-                        type="text"
-                        placeholder="Search the Arma Reforger Workshop…"
-                    />
+                    <input v-model="searchInput" class="search-input" type="text" placeholder="Search the Arma Reforger Workshop…" />
                     <button
                         v-if="searchInput"
                         type="button"
@@ -296,17 +286,11 @@ function scenariosFor(asset: Asset): ScenarioEntry[] {
             <template v-else>
                 <div class="results-meta">{{ formatNumber(store.totalCount) }} results</div>
                 <div class="grid">
-                    <button
-                        v-for="asset in store.assets"
-                        :key="asset.id"
-                        type="button"
-                        class="card"
-                        @click="openDetail(asset)"
-                    >
+                    <button v-for="asset in store.assets" :key="asset.id" type="button" class="card" @click="openDetail(asset)">
                         <div class="card-thumb">
                             <img v-if="thumbnail(asset)" :src="thumbnail(asset)" :alt="asset.name" loading="lazy" />
                             <div v-else class="card-thumb-empty"></div>
-                            <DependencyBullets :dep-ids="depIdsCache.get(asset.id) ?? []" :installed-ids="installedSet" />
+                            <DependencyBullets :depIds="depIdsCache.get(asset.id) ?? []" :installedIds="installedSet" />
                         </div>
                         <div class="card-body">
                             <h3 class="card-name">{{ asset.name }}</h3>
@@ -314,8 +298,7 @@ function scenariosFor(asset: Asset): ScenarioEntry[] {
                             <div class="card-meta">
                                 <span class="card-author">{{ asset.author.username }}</span>
                                 <span class="card-stats">
-                                    ★ {{ asset.averageRating.toFixed(1) }}
-                                    · ▼ {{ formatNumber(asset.subscriberCount) }}
+                                    ★ {{ asset.averageRating.toFixed(1) }} · ▼ {{ formatNumber(asset.subscriberCount) }}
                                 </span>
                             </div>
                         </div>
@@ -377,9 +360,7 @@ function scenariosFor(asset: Asset): ScenarioEntry[] {
                 <div class="pagination">
                     <button class="btn btn-sm" type="button" :disabled="store.page <= 1" @click="prevPage">Previous</button>
                     <span class="page-info">Page {{ store.page }} of {{ store.totalPages }}</span>
-                    <button class="btn btn-sm" type="button" :disabled="store.page >= store.totalPages" @click="nextPage">
-                        Next
-                    </button>
+                    <button class="btn btn-sm" type="button" :disabled="store.page >= store.totalPages" @click="nextPage">Next</button>
                 </div>
             </template>
         </template>
@@ -541,7 +522,9 @@ function scenariosFor(asset: Asset): ScenarioEntry[] {
     padding: 0;
     font: inherit;
     color: inherit;
-    transition: border-color 0.12s, box-shadow 0.12s;
+    transition:
+        border-color 0.12s,
+        box-shadow 0.12s;
 }
 .card:hover {
     border-color: var(--line-strong);

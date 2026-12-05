@@ -1,4 +1,4 @@
-And here's the Vue component: vue<!-- src/views/ServerErrorView.vue -->
+<!-- src/views/ServerErrorView.vue -->
 <template>
     <div class="error-page">
         <p class="error-code">Error {{ code }}</p>

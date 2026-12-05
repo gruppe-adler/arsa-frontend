@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useServersStore } from '../stores/servers';
 import Loading from '../components/Loading.vue';
 import NotFound from '../components/NotFound.vue';
+import { ApiError } from '../utils/fetcher';
 
 const route = useRoute();
 const router = useRouter();
@@ -22,8 +23,12 @@ function refresh() {
                 found.value = true;
             }
         })
-        .catch(() => {
-            // Keep showing the last content on a failed refresh; customFetch already toasted.
+        .catch((error: unknown) => {
+            // 404: no such server, or it has no crash report. The page says so, without a toast.
+            if (error instanceof ApiError && error.status === 404) {
+                found.value = false;
+            }
+            // Anything else: customFetch toasted it, and the last content stays on a failed refresh.
         })
         .finally(() => {
             loading.value = false;

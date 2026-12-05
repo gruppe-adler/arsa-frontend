@@ -110,7 +110,7 @@ export async function getLog(
 }
 
 export async function getCrashReportsLog(uuid: string): Promise<FileContentResponse> {
-    const response = await apiGetCrashLog(uuid);
+    const response = await apiGetCrashLog(uuid, { silentStatuses: [404] });
     if (response.status === 200) {
         return response.data;
     }
@@ -225,7 +225,13 @@ export async function performLogin(): Promise<void> {
     return;
 }
 
+// Logout is a POST, so other sites can't sign users out. A form, not fetch: the backend answers with
+// a redirect to the frontend, which the browser follows.
 export async function performLogout(): Promise<void> {
-    window.location.assign(API_URL + getLogoutUrl());
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = API_URL + getLogoutUrl();
+    document.body.appendChild(form);
+    form.submit();
     return;
 }

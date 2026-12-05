@@ -34,7 +34,7 @@ import {
     ResultSize,
     Server
 } from '../api/model';
-import { getImageVersion, getPullImage } from '../api/backend';
+import { getImageVersion, postPullImage } from '../api/backend';
 import type { FetchOptions } from '../utils/fetcher';
 import { useLiveStore } from './live';
 
@@ -137,7 +137,7 @@ export const useServersStore = defineStore('servers', {
             return this.arsStatus;
         },
         async pullImage(branch: Branch): Promise<boolean> {
-            const result = await getPullImage(branch);
+            const result = await postPullImage(branch);
             return result.status === 200;
         },
         async isRunningUpdate(uuid: string, isRunning: boolean): Promise<void> {

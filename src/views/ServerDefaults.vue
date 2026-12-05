@@ -68,7 +68,10 @@ function save() {
         <div class="page-header">
             <div>
                 <h1>Server defaults</h1>
-                <p>The baseline configuration used to prefill the &quot;Add server&quot; form for everyone. Changes here don't affect existing servers.</p>
+                <p>
+                    The baseline configuration used to prefill the &quot;Add server&quot; form for everyone. Changes here don't affect
+                    existing servers.
+                </p>
             </div>
         </div>
 

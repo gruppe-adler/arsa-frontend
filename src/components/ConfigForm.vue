@@ -27,6 +27,9 @@ const props = defineProps({
 const server = defineModel<Server>('server', { required: true });
 const inputViolationCounter = defineModel<number>('inputViolationCounter', { required: true });
 
+// Invalid missionHeader text as typed, so an invalid edit survives switching settings tabs.
+const missionHeaderDraft = ref<string>();
+
 // Starts coupled whenever the two names already match (fresh servers, or existing
 // ones where nobody diverged them yet) so they keep following each other by default,
 // without silently overwriting a pre-existing intentional difference on load.
@@ -39,6 +42,17 @@ watch(
     () => server.value,
     newServer => {
         namesCoupled.value = newServer.name === newServer.config.game.name;
+    }
+);
+
+// A new missionHeader from outside (another server, a config upload) replaces an invalid edit,
+// even while the field is unmounted on another tab. The field itself writes only valid text, for
+// which it keeps no draft and reports no violation, so this doesn't drop anything it typed.
+watch(
+    () => server.value.config.game.gameProperties?.missionHeader,
+    () => {
+        missionHeaderDraft.value = undefined;
+        setViolation('gameProperties.missionHeader', 'settings', 'advanced', false);
     }
 );
 
@@ -71,7 +85,10 @@ settingsStore.load().catch(() => {
 const portsLocked = computed(() => props.readonly || settingsStore.portGroupsOnly);
 
 type SettingsSubTab = 'server' | 'advanced';
-type ViolationLocation = { tab: 'settings' | 'mods'; subTab?: SettingsSubTab };
+interface ViolationLocation {
+    tab: 'settings' | 'mods';
+    subTab?: SettingsSubTab;
+}
 
 // Keyed by a stable field id so a field's violation status stays correct even
 // when it unmounts/remounts (e.g. switching tabs) instead of relying on
@@ -86,7 +103,11 @@ function setViolation(id: string, tab: 'settings' | 'mods', subTab: SettingsSubT
     }
 }
 
-watch(() => violations.size, size => (inputViolationCounter.value = size), { immediate: true });
+watch(
+    () => violations.size,
+    size => (inputViolationCounter.value = size),
+    { immediate: true }
+);
 
 const settingsSubTab = ref<SettingsSubTab>('server');
 const settingsSubTabs = [
@@ -131,7 +152,7 @@ defineExpose({
                             :placeholder="'Server\'s name'"
                             :length="100"
                             :readonly="props.readonly"
-                            field-id="name"
+                            fieldId="name"
                             @violation="v => setViolation('name', 'settings', 'server', v)"
                         />
                         <FormCheckboxInput
@@ -148,7 +169,7 @@ defineExpose({
                             :length="100"
                             :readonly="props.readonly || namesCoupled"
                             :pasteValue="server.name"
-                            field-id="game.name"
+                            fieldId="game.name"
                             @violation="v => setViolation('game.name', 'settings', 'server', v)"
                         />
                     </div>
@@ -183,7 +204,7 @@ defineExpose({
                             :minVal="1"
                             :maxVal="128"
                             :readonly="props.readonly"
-                            field-id="game.maxPlayers"
+                            fieldId="game.maxPlayers"
                             @violation="v => setViolation('game.maxPlayers', 'settings', 'server', v)"
                         />
                         <FormCheckboxInput
@@ -242,7 +263,7 @@ defineExpose({
                             :key="idx"
                             v-model="server.startupParameters[idx]"
                             :readonly="props.readonly"
-                            :field-id="'startup.' + _item.parameter"
+                            :fieldId="'startup.' + _item.parameter"
                             @violation="v => setViolation('startup.' + _item.parameter, 'settings', 'advanced', v)"
                         />
                     </div>
@@ -263,7 +284,7 @@ defineExpose({
                             :name="'bindAddress'"
                             :tooltip="'Local IP address the server binds to. Use 0.0.0.0 to listen on all interfaces, or a specific IP for one interface. Default: 0.0.0.0'"
                             :readonly="props.readonly"
-                            field-id="network.bindAddress"
+                            fieldId="network.bindAddress"
                             @violation="v => setViolation('network.bindAddress', 'settings', 'advanced', v)"
                         />
                         <FormNumberInput
@@ -273,7 +294,7 @@ defineExpose({
                             :minVal="1"
                             :maxVal="65535"
                             :readonly="portsLocked"
-                            field-id="network.bindPort"
+                            fieldId="network.bindPort"
                             @violation="v => setViolation('network.bindPort', 'settings', 'advanced', v)"
                         />
                         <FormIpAddressInput
@@ -281,7 +302,7 @@ defineExpose({
                             :name="'publicAddress'"
                             :tooltip="'Public IP address advertised to server browser and players. Leave empty for automatic detection. Required if behind NAT/firewall. Default: auto-detect'"
                             :readonly="props.readonly"
-                            field-id="network.publicAddress"
+                            fieldId="network.publicAddress"
                             @violation="v => setViolation('network.publicAddress', 'settings', 'advanced', v)"
                         />
                         <FormNumberInput
@@ -291,7 +312,7 @@ defineExpose({
                             :minVal="1"
                             :maxVal="65535"
                             :readonly="portsLocked"
-                            field-id="network.publicPort"
+                            fieldId="network.publicPort"
                             @violation="v => setViolation('network.publicPort', 'settings', 'advanced', v)"
                         />
                     </div>
@@ -312,7 +333,7 @@ defineExpose({
                             :name="'address'"
                             :tooltip="'IP address for Steam A2S query protocol. Used by ARSA and server trackers to fetch server info. Use 0.0.0.0 for all interfaces. Required.'"
                             :readonly="props.readonly"
-                            field-id="a2s.address"
+                            fieldId="a2s.address"
                             @violation="v => setViolation('a2s.address', 'settings', 'advanced', v)"
                         />
                         <FormNumberInput
@@ -322,7 +343,7 @@ defineExpose({
                             :minVal="1"
                             :maxVal="65535"
                             :readonly="portsLocked"
-                            field-id="a2s.port"
+                            fieldId="a2s.port"
                             @violation="v => setViolation('a2s.port', 'settings', 'advanced', v)"
                         />
                     </div>
@@ -340,7 +361,7 @@ defineExpose({
                             :name="'address'"
                             :tooltip="'IP address for RCON (Remote Console) access. Use 127.0.0.1 for localhost only, or 0.0.0.0 for external access. Required.'"
                             :readonly="props.readonly"
-                            field-id="rcon.address"
+                            fieldId="rcon.address"
                             @violation="v => setViolation('rcon.address', 'settings', 'advanced', v)"
                         />
                         <FormNumberInput
@@ -350,7 +371,7 @@ defineExpose({
                             :minVal="1"
                             :maxVal="65535"
                             :readonly="portsLocked"
-                            field-id="rcon.port"
+                            fieldId="rcon.port"
                             @violation="v => setViolation('rcon.port', 'settings', 'advanced', v)"
                         />
                         <FormPasswordInput
@@ -360,7 +381,7 @@ defineExpose({
                             :policyWhitespace="true"
                             :policyMinimum="3"
                             :readonly="props.readonly"
-                            field-id="rcon.password"
+                            fieldId="rcon.password"
                             @violation="v => setViolation('rcon.password', 'settings', 'advanced', v)"
                         />
                         <FormNumberInput
@@ -370,7 +391,7 @@ defineExpose({
                             :minVal="1"
                             :maxVal="16"
                             :readonly="props.readonly"
-                            field-id="rcon.maxClients"
+                            fieldId="rcon.maxClients"
                             @violation="v => setViolation('rcon.maxClients', 'settings', 'advanced', v)"
                         />
                         <FormMultiSelectModInput
@@ -400,7 +421,7 @@ defineExpose({
                             :name="'password'"
                             :tooltip="'Server password required for players to join. Leave empty for public server. Players must enter this to connect.'"
                             :readonly="props.readonly"
-                            field-id="game.password"
+                            fieldId="game.password"
                             @violation="v => setViolation('game.password', 'settings', 'advanced', v)"
                         />
                         <FormPasswordInput
@@ -409,7 +430,7 @@ defineExpose({
                             :tooltip="'Admin password for in-game admin login. No spaces allowed. Grants access to admin commands and functions. Leave empty to disable.'"
                             :policyWhitespace="true"
                             :readonly="props.readonly"
-                            field-id="game.passwordAdmin"
+                            fieldId="game.passwordAdmin"
                             @violation="v => setViolation('game.passwordAdmin', 'settings', 'advanced', v)"
                         />
                         <FormCheckboxInput
@@ -442,7 +463,7 @@ defineExpose({
                             :minVal="500"
                             :maxVal="10000"
                             :readonly="props.readonly"
-                            field-id="gameProperties.serverMaxViewDistance"
+                            fieldId="gameProperties.serverMaxViewDistance"
                             @violation="v => setViolation('gameProperties.serverMaxViewDistance', 'settings', 'advanced', v)"
                         />
                         <FormNumberInput
@@ -452,7 +473,7 @@ defineExpose({
                             :minVal="0"
                             :maxVal="150"
                             :readonly="props.readonly"
-                            field-id="gameProperties.serverMinGrassDistance"
+                            fieldId="gameProperties.serverMinGrassDistance"
                             @violation="v => setViolation('gameProperties.serverMinGrassDistance', 'settings', 'advanced', v)"
                         />
                         <FormCheckboxInput
@@ -468,7 +489,7 @@ defineExpose({
                             :minVal="500"
                             :maxVal="5000"
                             :readonly="props.readonly"
-                            field-id="gameProperties.networkViewDistance"
+                            fieldId="gameProperties.networkViewDistance"
                             @violation="v => setViolation('gameProperties.networkViewDistance', 'settings', 'advanced', v)"
                         />
                         <FormCheckboxInput
@@ -503,11 +524,12 @@ defineExpose({
                         />
                         <FormJsonInput
                             v-model="server.config.game.gameProperties.missionHeader!"
+                            v-model:draft="missionHeaderDraft"
                             :name="'missionHeader'"
                             :tooltip="'Custom JSON header data passed to the mission. Used for mission-specific configuration. Must be valid JSON object. Default: {}'"
                             :placeholder="'{}'"
                             :readonly="props.readonly"
-                            field-id="gameProperties.missionHeader"
+                            fieldId="gameProperties.missionHeader"
                             @violation="v => setViolation('gameProperties.missionHeader', 'settings', 'advanced', v)"
                         />
                     </div>
@@ -557,7 +579,7 @@ defineExpose({
                             :tooltip="'Auto-save interval in seconds for player data/progress. Lower = more frequent saves, higher load. Minimum: 1, Default: 120'"
                             :minVal="1"
                             :readonly="props.readonly"
-                            field-id="operating.playerSaveTime"
+                            fieldId="operating.playerSaveTime"
                             @violation="v => setViolation('operating.playerSaveTime', 'settings', 'advanced', v)"
                         />
                         <FormNumberInput
@@ -566,7 +588,7 @@ defineExpose({
                             :tooltip="'Hard limit on total AI units. 0 = no AI allowed, -1 = ignore this setting (unlimited), positive number = max AI count. Default: -1 (ignored)'"
                             :minVal="-1"
                             :readonly="props.readonly"
-                            field-id="operating.aiLimit"
+                            fieldId="operating.aiLimit"
                             @violation="v => setViolation('operating.aiLimit', 'settings', 'advanced', v)"
                         />
                         <FormNumberInput
@@ -576,7 +598,7 @@ defineExpose({
                             :minVal="5"
                             :maxVal="300"
                             :readonly="props.readonly"
-                            field-id="operating.slotReservationTimeout"
+                            fieldId="operating.slotReservationTimeout"
                             @violation="v => setViolation('operating.slotReservationTimeout', 'settings', 'advanced', v)"
                         />
                         <FormNumberInput
@@ -586,7 +608,7 @@ defineExpose({
                             :minVal="0"
                             :maxVal="50"
                             :readonly="props.readonly"
-                            field-id="operating.joinQueue.maxSize"
+                            fieldId="operating.joinQueue.maxSize"
                             @violation="v => setViolation('operating.joinQueue.maxSize', 'settings', 'advanced', v)"
                         />
                     </div>
@@ -612,7 +634,7 @@ defineExpose({
                         v-model="server.config.game.mods"
                         :name="'mods'"
                         :readonly="props.readonly"
-                        @set-scenario="server.config.game.scenarioId = $event"
+                        @setScenario="server.config.game.scenarioId = $event"
                     />
                 </div>
             </div> </template

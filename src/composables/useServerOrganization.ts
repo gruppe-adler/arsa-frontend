@@ -36,11 +36,9 @@ export function useServerOrganization() {
 
     function setCluster(uuid: string, cluster: string) {
         const trimmed = cluster.trim();
-        const next = { ...clusterByUuid.value };
+        const next = Object.fromEntries(Object.entries(clusterByUuid.value).filter(([key]) => key !== uuid));
         if (trimmed) {
             next[uuid] = trimmed;
-        } else {
-            delete next[uuid];
         }
         clusterByUuid.value = next;
     }
@@ -49,14 +47,11 @@ export function useServerOrganization() {
     // empty string ungroups all of them.
     function renameCluster(from: string, to: string) {
         const trimmed = to.trim();
-        const next = { ...clusterByUuid.value };
-        for (const [uuid, cluster] of Object.entries(next)) {
-            if (cluster === from) {
-                if (trimmed) {
-                    next[uuid] = trimmed;
-                } else {
-                    delete next[uuid];
-                }
+        const next: Record<string, string> = {};
+        for (const [uuid, cluster] of Object.entries(clusterByUuid.value)) {
+            const value = cluster === from ? trimmed : cluster;
+            if (value) {
+                next[uuid] = value;
             }
         }
         clusterByUuid.value = next;
@@ -77,9 +72,10 @@ export function useServerOrganization() {
     }
 
     function clusterMembers(cluster: string): string[] {
-        return orderServers(
-            (serversStore.servers as { uuid?: string }[]).filter(s => s.uuid && getCluster(s.uuid) === cluster)
-        ).map(s => s.uuid!);
+        const members = (serversStore.servers as { uuid?: string }[]).filter(
+            (s): s is { uuid: string } => !!s.uuid && getCluster(s.uuid) === cluster
+        );
+        return orderServers(members).map(s => s.uuid);
     }
 
     // Moves draggedId to sit next to targetId within `list`: after it when

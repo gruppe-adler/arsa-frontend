@@ -49,7 +49,7 @@ const serverGroups = computed(() => {
     }
     const namedClusters = orderClusters([...groups.keys()].filter(key => key !== '').sort((a, b) => a.localeCompare(b)));
     const orderedKeys = groups.has('') ? [...namedClusters, ''] : namedClusters;
-    return orderedKeys.map(key => ({ key, name: key || 'Ungrouped', servers: orderServers(groups.get(key)!) }));
+    return orderedKeys.map(key => ({ key, name: key || 'Ungrouped', servers: orderServers(groups.get(key) ?? []) }));
 });
 const showGroupHeadlines = computed(() => serverGroups.value.length > 1);
 
@@ -127,8 +127,8 @@ onMounted(async () => {
             <div>
                 <h1>Servers</h1>
                 <p>
-                    Manage Arma Reforger server instances. Start, stop, clone, or inspect logs and statistics. Drag a server's
-                    handle onto another to reorder or cluster it.
+                    Manage Arma Reforger server instances. Start, stop, clone, or inspect logs and statistics. Drag a server's handle onto
+                    another to reorder or cluster it.
                 </p>
             </div>
             <div class="page-actions">
