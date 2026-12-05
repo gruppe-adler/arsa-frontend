@@ -21,7 +21,9 @@ import { useSettingsStore } from '../stores/settings';
 
 const props = defineProps({
     readonly: Boolean,
-    tab: { type: String as () => 'settings' | 'mods', default: 'settings' }
+    tab: { type: String as () => 'settings' | 'mods', default: 'settings' },
+    // The defaults page: the RCON password is generated for each new server, so defaults have none.
+    hideGeneratedPasswords: Boolean
 });
 
 const server = defineModel<Server>('server', { required: true });
@@ -375,6 +377,7 @@ defineExpose({
                             @violation="v => setViolation('rcon.port', 'settings', 'advanced', v)"
                         />
                         <FormPasswordInput
+                            v-if="!props.hideGeneratedPasswords"
                             v-model="server.config.rcon.password"
                             :name="'password'"
                             :tooltip="'RCON password for authentication. No spaces allowed, minimum 3 characters. Keep secure as it grants server control. Required.'"
@@ -413,7 +416,10 @@ defineExpose({
                 <div class="form-section">
                     <div class="form-section-head">
                         <h2>Passwords &amp; platforms</h2>
-                        <p>Join/admin passwords and which platforms may connect.</p>
+                        <p v-if="props.hideGeneratedPasswords">
+                            The join and admin passwords every new server starts with, and which platforms may connect.
+                        </p>
+                        <p v-else>Join/admin passwords and which platforms may connect.</p>
                     </div>
                     <div class="field-list">
                         <FormPasswordInput

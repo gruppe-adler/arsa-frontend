@@ -12,7 +12,8 @@ export const defaultConfig: ServerConfig = {
     rcon: {
         address: '0.0.0.0',
         port: 19999,
-        password: 'mE*mueuJnG27@LZrgK4pLjEL',
+        // The RCON password is generated for each new server, see utils/passwords.ts.
+        password: '',
         maxClients: 16,
         // ARSA always runs RCON as admin and checks roles itself; the backend ignores this field.
         permission: 'admin',
@@ -21,8 +22,8 @@ export const defaultConfig: ServerConfig = {
     },
     game: {
         name: "my server's name",
-        password: 'bEBArjt_Jt-A!Ce*xrr2huQo',
-        passwordAdmin: 'gHuaVyZCFQ!Rg984HMj6aoHn',
+        password: '',
+        passwordAdmin: '',
         admins: [],
         scenarioId: '{59AD59368755F41A}Missions/21_GM_Eden.conf',
         maxPlayers: 32,
