@@ -85,8 +85,9 @@ async function loadMissions() {
     }
 }
 
+// The vanilla scenarios depend on the branch, the workshop ones on the mods.
 watch(
-    () => props.mods,
+    [() => props.mods, () => props.branch],
     async () => {
         await loadMissions();
     },
