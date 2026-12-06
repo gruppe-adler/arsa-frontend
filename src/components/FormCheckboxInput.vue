@@ -16,10 +16,10 @@ const model = defineModel<boolean>({ required: true });
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label" :for="controlId">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="controlId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
         <SwitchRoot
             :id="controlId"
             class="switch"

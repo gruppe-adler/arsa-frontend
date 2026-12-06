@@ -64,10 +64,10 @@ function setEnabled(val: boolean) {
 
 <template>
     <div class="form-input-container" :data-field-id="fieldId">
-        <label class="form-input-label" :for="controlId">
-            {{ model.parameter }}
+        <div class="form-input-label">
+            <label :for="controlId">{{ model.parameter }}</label>
             <InfoTooltip v-if="model.tooltip" :content="model.tooltip" side="right" align="start" />
-        </label>
+        </div>
         <div class="form-custom-input">
             <SwitchRoot
                 class="switch sp-switch"

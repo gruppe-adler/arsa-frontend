@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, useId, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import InfoTooltip from './InfoTooltip.vue';
 import { Branch, ScenarioEntry, type Mod } from '../api/model';
 import { useScenarioStore } from '../stores/scenarios.ts';
@@ -41,7 +41,11 @@ function extractAssetId(modId: string): string | null {
     return match ? match[1] : null;
 }
 
+/** Counts loads, so a load that a newer one has replaced drops its result. */
+let loadCounter = 0;
+
 async function loadMissions() {
+    const load = ++loadCounter;
     missions.value = [];
     error.value = null;
     unresolvedMods.value = [];
@@ -67,15 +71,17 @@ async function loadMissions() {
             else unresolved.push(name);
         });
         modScenarios.sort((a, b) => a.name.localeCompare(b.name));
-        unresolvedMods.value = unresolved;
 
         const vanillaScenarios = await scenarioStore.getScenarios(props.branch as Branch);
+        if (load !== loadCounter) return;
 
+        unresolvedMods.value = unresolved;
         missions.value = [...modScenarios, ...vanillaScenarios];
     } catch (err) {
+        if (load !== loadCounter) return;
         error.value = err instanceof Error ? err.message : String(err);
     } finally {
-        loading.value = false;
+        if (load === loadCounter) loading.value = false;
     }
 }
 
@@ -86,16 +92,14 @@ watch(
     },
     { immediate: true, deep: true }
 );
-
-onMounted(loadMissions);
 </script>
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label" :for="controlId">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="controlId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
 
         <div class="mission-select-control">
             <div v-if="loading" class="mission-select-status">Loading missions...</div>

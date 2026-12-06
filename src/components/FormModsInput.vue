@@ -735,6 +735,9 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                             <span class="id-chip">{{ mod.modId }}</span>
                         </span>
                         <span class="col-required">
+                            <label class="sr-only" :for="`${rowIdPrefix}-required-${mod.modId}`"
+                                >Required: {{ mod.name || mod.modId }}</label
+                            >
                             <label
                                 class="switch"
                                 :title="isRequired(mod) ? 'Required (click to make optional)' : 'Optional (click to make required)'"
@@ -1128,6 +1131,8 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
 
 /* Mod list */
 .mods-list {
+    /* Contains the rows' absolutely positioned .sr-only labels, so they scroll and clip with the list. */
+    position: relative;
     width: 100%;
     height: 240px;
     min-height: 120px;

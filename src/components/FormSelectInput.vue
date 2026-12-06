@@ -18,10 +18,10 @@ const model = defineModel<string>({ required: true });
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label" :for="controlId">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="controlId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
         <SelectRoot v-model="model" :disabled="props.readonly">
             <SelectTrigger :id="controlId" class="select-input select-trigger">
                 <SelectValue />

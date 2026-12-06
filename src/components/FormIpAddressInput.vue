@@ -51,10 +51,10 @@ async function getPublicIp(): Promise<void> {
 
 <template>
     <div class="form-input-container" :data-field-id="fieldId">
-        <label class="form-input-label" :for="controlId">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="controlId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
         <div class="form-custom-input">
             <input :id="controlId" v-model="model" class="ip-address-input" type="text" :disabled="props.readonly" :style="style" />
             <button class="form-input-button" type="button" :disabled="props.readonly" @click="getPublicIp">Auto</button>

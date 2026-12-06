@@ -85,15 +85,15 @@ const layout = computed(() =>
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label" :for="controlId">
-            port group
+        <div class="form-input-label">
+            <label :for="controlId">port group</label>
             <InfoTooltip
                 :content="
                     `Predefined ports set up by your admin. Pick one that no other server uses, so they can run at the same time. ${layout}. ` +
                     (settingsStore.portGroupsOnly ? 'This host only allows port groups.' : 'To set ports by hand, use the Advanced tab.')
                 "
             />
-        </label>
+        </div>
         <div class="port-group-field">
             <SelectRoot v-model="selected" :disabled="props.readonly || noGroups">
                 <SelectTrigger

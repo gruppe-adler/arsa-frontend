@@ -15,10 +15,10 @@ const selectId = uuidv4();
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label" :for="selectId">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="selectId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
         <select :id="selectId" v-model="model" size="5" :disabled="props.readonly" multiple>
             <option v-for="option in options" :key="option" :value="option">
                 {{ option }}

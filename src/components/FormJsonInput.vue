@@ -71,10 +71,10 @@ watch(model, value => {
 
 <template>
     <div class="form-input-container" :data-field-id="fieldId">
-        <label class="form-input-label" :for="controlId">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="controlId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
         <textarea
             :id="controlId"
             v-model="missionHeader"

@@ -287,7 +287,7 @@ watch(
                     :handleFunction="() => ban(player)"
                 >
                     <div class="dialog-fields">
-                        <label class="dialog-field">
+                        <label class="dialog-field" :for="banDurationId">
                             <span>Duration</span>
                             <select :id="banDurationId" v-model.number="banDurationSecs" class="select-input">
                                 <option v-for="duration in banDurations" :key="duration.secs" :value="duration.secs">
@@ -295,7 +295,7 @@ watch(
                                 </option>
                             </select>
                         </label>
-                        <label class="dialog-field">
+                        <label class="dialog-field" :for="banReasonId">
                             <span>Reason <span class="muted">(optional, shown to the player)</span></span>
                             <input :id="banReasonId" v-model="banReason" class="input" type="text" :maxlength="MAX_REASON_LENGTH" />
                         </label>
