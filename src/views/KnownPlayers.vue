@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, useId } from 'vue';
 import { useRouter } from 'vue-router';
 import { useServersStore } from '../stores/servers';
 import Loading from '../components/Loading.vue';
@@ -12,6 +12,7 @@ const found = ref(false);
 const serversStore = useServersStore();
 
 const searchText = ref('');
+const searchInputId = useId();
 
 const knownPlayers = ref<PlayerIdentityId[]>([]);
 serversStore.getKnownPlayers().then(players => {
@@ -50,7 +51,14 @@ const sortedKnownPlayers = computed((): PlayerIdentityId[] => {
                 <p>All player identities seen across all servers.</p>
             </div>
             <div>
-                <input v-model="searchText" class="input search-box" type="text" placeholder="Search players or ids..." />
+                <label class="sr-only" :for="searchInputId">Search players</label>
+                <input
+                    :id="searchInputId"
+                    v-model="searchText"
+                    class="input search-box"
+                    type="text"
+                    placeholder="Search players or ids..."
+                />
             </div>
         </div>
 

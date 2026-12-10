@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { useId } from 'vue';
 import { SwitchRoot, SwitchThumb } from 'reka-ui';
 import InfoTooltip from './InfoTooltip.vue';
+
+// Links the label to its field.
+const controlId = useId();
 
 const props = defineProps({
     readonly: Boolean,
@@ -12,11 +16,12 @@ const model = defineModel<boolean>({ required: true });
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="controlId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
         <SwitchRoot
+            :id="controlId"
             class="switch"
             :class="{ 'switch-disabled': props.readonly }"
             :disabled="props.readonly"

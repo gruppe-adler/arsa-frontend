@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onMounted, reactive, ref, useId, watch } from 'vue';
 import { PortGroup } from '../api/model';
 import { usePortGroupsStore } from '../stores/portGroups';
 import { useServersStore } from '../stores/servers';
@@ -18,6 +18,8 @@ import {
 } from '../utils/portGroups';
 
 const portGroupsStore = usePortGroupsStore();
+// Prefix for the ids of the fields in the table.
+const fieldIdPrefix = useId();
 const serversStore = useServersStore();
 const settingsStore = useSettingsStore();
 
@@ -238,21 +240,23 @@ const firewall = computed(() => firewallRanges(portGroupsStore.portGroups, publi
                     <tr v-for="group in portGroupsStore.portGroups" :key="group.id">
                         <template v-if="drafts.get(group.id)">
                             <td>
+                                <label class="sr-only" :for="`${fieldIdPrefix}-name-${group.id}`">Name of {{ group.name }}</label>
                                 <input
+                                    :id="`${fieldIdPrefix}-name-${group.id}`"
                                     v-model="drafts.get(group.id)!.name"
                                     class="input"
                                     maxlength="50"
-                                    :aria-label="`Name of ${group.name}`"
                                 />
                             </td>
                             <td>
+                                <label class="sr-only" :for="`${fieldIdPrefix}-port-${group.id}`">Game port of {{ group.name }}</label>
                                 <input
+                                    :id="`${fieldIdPrefix}-port-${group.id}`"
                                     v-model.number="drafts.get(group.id)!.gamePort"
                                     class="input port-input"
                                     type="number"
                                     :min="MIN_GAME_PORT"
                                     :max="MAX_GAME_PORT"
-                                    :aria-label="`Game port of ${group.name}`"
                                 />
                             </td>
                             <td v-for="r in derivedRoles" :key="r.role" class="mono derived">
@@ -296,22 +300,24 @@ const firewall = computed(() => firewallRanges(portGroupsStore.portGroups, publi
                     </tr>
                     <tr class="add-row">
                         <td>
+                            <label class="sr-only" :for="`${fieldIdPrefix}-name-new`">Name of the new port group</label>
                             <input
+                                :id="`${fieldIdPrefix}-name-new`"
                                 v-model="newGroup.name"
                                 class="input"
                                 maxlength="50"
                                 placeholder="Name"
-                                aria-label="Name of the new port group"
                             />
                         </td>
                         <td>
+                            <label class="sr-only" :for="`${fieldIdPrefix}-port-new`">Game port of the new port group</label>
                             <input
+                                :id="`${fieldIdPrefix}-port-new`"
                                 v-model.number="newGroup.gamePort"
                                 class="input port-input"
                                 type="number"
                                 :min="MIN_GAME_PORT"
                                 :max="MAX_GAME_PORT"
-                                aria-label="Game port of the new port group"
                             />
                         </td>
                         <td v-for="r in derivedRoles" :key="r.role" class="mono derived">

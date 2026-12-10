@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useId } from 'vue';
 import {
     ComboboxRoot,
     ComboboxAnchor,
@@ -21,8 +22,12 @@ const props = defineProps({
     placeholder: {
         type: String,
         default: 'Search...'
-    }
+    },
+    /** Read by screen readers, not shown. */
+    label: String
 });
+
+const inputId = useId();
 
 const model = defineModel<string>({ required: true });
 </script>
@@ -31,7 +36,8 @@ const model = defineModel<string>({ required: true });
     <div>
         <ComboboxRoot v-model="model" class="combobox-root" :disabled="props.readonly">
             <ComboboxAnchor class="combobox-anchor">
-                <ComboboxInput class="combobox-input" :placeholder="placeholder" />
+                <label v-if="label" class="sr-only" :for="inputId">{{ label }}</label>
+                <ComboboxInput :id="inputId" class="combobox-input" :placeholder="placeholder" />
             </ComboboxAnchor>
 
             <ComboboxContent class="combobox-content" position="popper" :sideOffset="4">

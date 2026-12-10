@@ -64,10 +64,10 @@ watch(
 
 <template>
     <div class="form-input-container" :data-field-id="fieldId">
-        <label class="form-input-label">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="inputId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
         <div class="form-custom-input">
             <input
                 :id="inputId"

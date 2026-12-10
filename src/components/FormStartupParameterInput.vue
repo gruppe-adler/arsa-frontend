@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import {
     SwitchRoot,
     SwitchThumb,
@@ -20,6 +20,9 @@ const props = defineProps({ readonly: Boolean, fieldId: String });
 const emit = defineEmits<{ violation: [isViolating: boolean] }>();
 
 const model = defineModel<StartupParameter>({ required: true });
+
+// Links the label to the value field.
+const controlId = useId();
 
 const violation = ref(false);
 const style = ref('');
@@ -61,13 +64,14 @@ function setEnabled(val: boolean) {
 
 <template>
     <div class="form-input-container" :data-field-id="fieldId">
-        <label class="form-input-label">
-            {{ model.parameter }}
+        <div class="form-input-label">
+            <label :for="controlId">{{ model.parameter }}</label>
             <InfoTooltip v-if="model.tooltip" :content="model.tooltip" side="right" align="start" />
-        </label>
+        </div>
         <div class="form-custom-input">
             <SwitchRoot
                 class="switch sp-switch"
+                :aria-label="`Use ${model.parameter}`"
                 :disabled="props.readonly"
                 :modelValue="model.enabled"
                 @update:modelValue="setEnabled($event)"
@@ -79,6 +83,7 @@ function setEnabled(val: boolean) {
 
             <input
                 v-if="model.type == 'string'"
+                :id="controlId"
                 v-model.trim="model.value"
                 class="startup-parameter-input"
                 type="text"
@@ -87,6 +92,7 @@ function setEnabled(val: boolean) {
             />
             <input
                 v-if="model.type == 'number'"
+                :id="controlId"
                 v-model.trim="model.value"
                 class="startup-parameter-input"
                 type="number"
@@ -98,7 +104,7 @@ function setEnabled(val: boolean) {
             />
 
             <SelectRoot v-if="model.type == 'select'" v-model="model.value as string" :disabled="disabled">
-                <SelectTrigger class="select-input select-trigger startup-parameter-input" :style="style">
+                <SelectTrigger :id="controlId" class="select-input select-trigger startup-parameter-input" :style="style">
                     <SelectValue />
                     <svg
                         width="12"

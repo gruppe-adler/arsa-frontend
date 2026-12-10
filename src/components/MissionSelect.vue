@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, ref, useId, watch } from 'vue';
 import InfoTooltip from './InfoTooltip.vue';
 import { Branch, ScenarioEntry, type Mod } from '../api/model';
 import { useScenarioStore } from '../stores/scenarios.ts';
+
+// Links the label to its field.
+const controlId = useId();
 
 const scenarioStore = useScenarioStore();
 
@@ -38,7 +41,11 @@ function extractAssetId(modId: string): string | null {
     return match ? match[1] : null;
 }
 
+/** Counts loads, so a load that a newer one has replaced drops its result. */
+let loadCounter = 0;
+
 async function loadMissions() {
+    const load = ++loadCounter;
     missions.value = [];
     error.value = null;
     unresolvedMods.value = [];
@@ -64,41 +71,43 @@ async function loadMissions() {
             else unresolved.push(name);
         });
         modScenarios.sort((a, b) => a.name.localeCompare(b.name));
-        unresolvedMods.value = unresolved;
 
         const vanillaScenarios = await scenarioStore.getScenarios(props.branch as Branch);
+        if (load !== loadCounter) return;
 
+        unresolvedMods.value = unresolved;
         missions.value = [...modScenarios, ...vanillaScenarios];
     } catch (err) {
+        if (load !== loadCounter) return;
         error.value = err instanceof Error ? err.message : String(err);
     } finally {
-        loading.value = false;
+        if (load === loadCounter) loading.value = false;
     }
 }
 
+// The vanilla scenarios depend on the branch, the workshop ones on the mods.
 watch(
-    () => props.mods,
+    [() => props.mods, () => props.branch],
     async () => {
         await loadMissions();
     },
     { immediate: true, deep: true }
 );
-
-onMounted(loadMissions);
 </script>
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="controlId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
 
         <div class="mission-select-control">
             <div v-if="loading" class="mission-select-status">Loading missions...</div>
             <div v-else-if="error" class="mission-select-status mission-select-error">{{ error }}</div>
-            <div v-else>
-                <select v-model="selectedMission" :disabled="props.readonly || !available">
+            <!-- Hidden rather than left out while loading, so the label always has its select. -->
+            <div v-show="!loading && !error">
+                <select :id="controlId" v-model="selectedMission" :disabled="props.readonly || !available">
                     <option value="" disabled>Select a vanilla mission or a mission from installed mods</option>
                     <option v-for="mission in missions" :key="mission.path" :value="mission.path">
                         {{ mission.name }}

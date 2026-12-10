@@ -75,15 +75,16 @@ onMounted(() => selectAll());
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label">
-            {{ name }}
+        <div class="form-input-label">
+            <label :for="selectId">{{ name }}</label>
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </div>
         <div class="multiselect-wrap">
             <select :id="selectId" class="multiselect-list" size="5" :disabled="props.readonly" multiple @focusout="focusout">
                 <option v-for="option in localOptions" :key="option" :value="option">{{ option }}</option>
             </select>
             <div class="multiselect-controls">
+                <label class="sr-only" :for="inputId">Add to {{ name }}</label>
                 <input :id="inputId" class="input" type="text" :disabled="props.readonly" />
                 <div class="btn-group">
                     <button class="btn" type="button" :disabled="props.readonly" @click="addItem()">Add</button>

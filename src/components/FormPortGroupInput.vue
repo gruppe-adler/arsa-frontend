@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue';
+import { computed, onMounted, useId, watch } from 'vue';
 import { SelectRoot, SelectTrigger, SelectValue, SelectPortal, SelectContent, SelectViewport, SelectItem, SelectItemText } from 'reka-ui';
 import InfoTooltip from './InfoTooltip.vue';
 import { Server } from '../api/model';
@@ -16,6 +16,9 @@ import {
     publishedRoles,
     serversInPortGroup
 } from '../utils/portGroups';
+
+// Links the label to its field.
+const controlId = useId();
 
 const props = defineProps({
     readonly: Boolean
@@ -82,18 +85,23 @@ const layout = computed(() =>
 
 <template>
     <div class="form-input-container">
-        <label class="form-input-label">
-            port group
+        <div class="form-input-label">
+            <label :for="controlId">port group</label>
             <InfoTooltip
                 :content="
                     `Predefined ports set up by your admin. Pick one that no other server uses, so they can run at the same time. ${layout}. ` +
                     (settingsStore.portGroupsOnly ? 'This host only allows port groups.' : 'To set ports by hand, use the Advanced tab.')
                 "
             />
-        </label>
+        </div>
         <div class="port-group-field">
             <SelectRoot v-model="selected" :disabled="props.readonly || noGroups">
-                <SelectTrigger class="select-input select-trigger" :class="{ violating: missingGroup }" data-field-id="portGroup">
+                <SelectTrigger
+                    :id="controlId"
+                    class="select-input select-trigger"
+                    :class="{ violating: missingGroup }"
+                    data-field-id="portGroup"
+                >
                     <SelectValue>{{
                         noGroups ? 'No port groups set up' : current ? portGroupLabel(current, published) : customLabel
                     }}</SelectValue>

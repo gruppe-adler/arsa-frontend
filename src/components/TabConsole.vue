@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, ref, useId, watch } from 'vue';
 import { postRconCommand } from '../api/backend';
 import { useLiveStore } from '../stores/live';
 import { ApiError } from '../utils/fetcher';
@@ -35,6 +35,7 @@ const lines = computed((): Line[] => {
 });
 
 const command = ref('');
+const commandInputId = useId();
 const output = ref<HTMLElement | null>(null);
 const input = ref<HTMLInputElement | null>(null);
 
@@ -194,13 +195,14 @@ watch(
         </div>
         <form class="console-input" @submit.prevent="sendInput">
             <span class="prompt mono">&gt;</span>
+            <label class="sr-only" :for="commandInputId">RCON command</label>
             <input
+                :id="commandInputId"
                 ref="input"
                 v-model="command"
                 class="mono"
                 type="text"
                 placeholder="#players"
-                aria-label="RCON command"
                 autocomplete="off"
                 spellcheck="false"
                 :disabled="!isRunning"

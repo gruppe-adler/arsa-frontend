@@ -108,6 +108,11 @@ const modIdInputId = uuidv4();
 const nameInputId = uuidv4();
 const versionInputId = uuidv4();
 const requiredInputId = uuidv4();
+const filterInputId = uuidv4();
+const importTextId = uuidv4();
+const exportTextId = uuidv4();
+// Prefix for the ids of the fields in each mod's row.
+const rowIdPrefix = uuidv4();
 
 const localMods = ref<Mod[]>(Array.from(model.value));
 const modSearchQuery = ref('');
@@ -579,10 +584,10 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
 
 <template>
     <div class="form-input-container mods-container">
-        <label class="form-input-label">
+        <span class="form-input-label">
             {{ name }}
             <InfoTooltip v-if="tooltip" :content="tooltip" />
-        </label>
+        </span>
         <Teleport to="body" :disabled="!expanded">
             <div v-if="expanded" class="mods-overlay-backdrop" @click="expanded = false"></div>
             <div
@@ -658,7 +663,14 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                             <circle cx="11" cy="11" r="7" />
                             <path d="M21 21l-4.3-4.3" />
                         </svg>
-                        <input v-model="modSearchQuery" type="text" class="mods-search-input" placeholder="Filter by name or modId…" />
+                        <label class="sr-only" :for="filterInputId">Filter mods</label>
+                        <input
+                            :id="filterInputId"
+                            v-model="modSearchQuery"
+                            type="text"
+                            class="mods-search-input"
+                            placeholder="Filter by name or modId…"
+                        />
                         <button
                             v-if="modSearchQuery"
                             type="button"
@@ -690,7 +702,9 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                         @click="selectMod(mod)"
                     >
                         <span v-if="!props.readonly" class="col-check">
+                            <label class="sr-only" :for="`${rowIdPrefix}-select-${mod.modId}`">Select {{ mod.name || mod.modId }}</label>
                             <input
+                                :id="`${rowIdPrefix}-select-${mod.modId}`"
                                 type="checkbox"
                                 class="checkbox"
                                 title="Select mod"
@@ -721,11 +735,15 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                             <span class="id-chip">{{ mod.modId }}</span>
                         </span>
                         <span class="col-required">
+                            <label class="sr-only" :for="`${rowIdPrefix}-required-${mod.modId}`"
+                                >Required: {{ mod.name || mod.modId }}</label
+                            >
                             <label
                                 class="switch"
                                 :title="isRequired(mod) ? 'Required (click to make optional)' : 'Optional (click to make required)'"
                             >
                                 <input
+                                    :id="`${rowIdPrefix}-required-${mod.modId}`"
                                     type="checkbox"
                                     :checked="isRequired(mod)"
                                     :disabled="props.readonly"
@@ -875,19 +893,19 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                 <!-- Add mod fields -->
                 <div v-if="!props.readonly" class="add-mod-fields">
                     <div class="add-mod-row">
-                        <label class="add-mod-label">modId</label>
+                        <label class="add-mod-label" :for="modIdInputId">modId</label>
                         <input :id="modIdInputId" class="input" type="text" @paste="onModIdPaste" />
                     </div>
                     <div class="add-mod-row">
-                        <label class="add-mod-label">name</label>
+                        <label class="add-mod-label" :for="nameInputId">name</label>
                         <input :id="nameInputId" class="input" type="text" />
                     </div>
                     <div class="add-mod-row">
-                        <label class="add-mod-label">version <span class="optional">(optional)</span></label>
+                        <label class="add-mod-label" :for="versionInputId">version <span class="optional">(optional)</span></label>
                         <input :id="versionInputId" class="input" type="text" />
                     </div>
                     <div class="add-mod-row">
-                        <label class="add-mod-label">required <span class="optional">(optional)</span></label>
+                        <label class="add-mod-label" :for="requiredInputId">required <span class="optional">(optional)</span></label>
                         <input :id="requiredInputId" class="checkbox" type="checkbox" checked />
                     </div>
                 </div>
@@ -961,7 +979,7 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                 <!-- Import panel -->
                 <div v-if="showImportPanel" class="modset-panel">
                     <div class="modset-panel-head">
-                        <span class="modset-panel-title">Import modeset</span>
+                        <label class="modset-panel-title" :for="importTextId">Import modeset</label>
                         <button class="btn btn-ghost" type="button" @click="showImportPanel = false">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M18 6L6 18M6 6l12 12" />
@@ -969,7 +987,12 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                         </button>
                     </div>
                     <p class="modset-panel-desc">Paste a modset JSON array (without outer brackets) from Arma Reforger.</p>
-                    <textarea v-model="importText" class="modset-textarea" placeholder='{ "modId": "...", "name": "..." },' />
+                    <textarea
+                        :id="importTextId"
+                        v-model="importText"
+                        class="modset-textarea"
+                        placeholder='{ "modId": "...", "name": "..." },'
+                    />
                     <div class="modset-panel-foot">
                         <button class="btn btn-ghost" type="button" @click="showImportPanel = false">Cancel</button>
                         <button class="btn btn-primary" type="button" @click="importModset">Apply</button>
@@ -979,7 +1002,7 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                 <!-- Export panel -->
                 <div v-if="showExportPanel" class="modset-panel">
                     <div class="modset-panel-head">
-                        <span class="modset-panel-title">Export modeset</span>
+                        <label class="modset-panel-title" :for="exportTextId">Export modeset</label>
                         <button class="btn btn-ghost" type="button" @click="showExportPanel = false">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M18 6L6 18M6 6l12 12" />
@@ -987,7 +1010,7 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                         </button>
                     </div>
                     <p class="modset-panel-desc">Copy this into Arma Reforger's modset field (no outer brackets).</p>
-                    <textarea class="modset-textarea" :value="exportText" readonly />
+                    <textarea :id="exportTextId" class="modset-textarea" :value="exportText" readonly />
                     <div class="modset-panel-foot">
                         <button class="btn btn-primary" type="button" @click="showExportPanel = false">Done</button>
                     </div>
@@ -1108,6 +1131,8 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
 
 /* Mod list */
 .mods-list {
+    /* Contains the rows' absolutely positioned .sr-only labels, so they scroll and clip with the list. */
+    position: relative;
     width: 100%;
     height: 240px;
     min-height: 120px;
