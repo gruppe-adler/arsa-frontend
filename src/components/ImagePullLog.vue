@@ -68,7 +68,8 @@ function getProgressValue(pullLog: PullLog): number {
 }
 
 function getBranchFromLogMap(pullLogMaps: Map<string, PullLog>): string {
-    return [...pullLogMaps.keys()].find(key => Object.values(Branch).includes(key as Branch)) ?? '';
+    // a version's pull is keyed by the version, like 1.9.0.42
+    return [...pullLogMaps.keys()].find(key => Object.values(Branch).includes(key as Branch) || /^\d+(\.\d+)+$/.test(key)) ?? '';
 }
 </script>
 

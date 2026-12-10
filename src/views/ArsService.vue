@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, useId, watch } from 'vue';
 import { useServersStore } from '../stores/servers';
 import { useLogsStore } from '../stores/logs';
 import HostServerLog from '../components/HostServerLog.vue';
-import { ArsStatus, Branch } from '../api/model';
+import { ArsStatus, Branch, PublishedImageVersion } from '../api/model';
 import ImagePullLog from '../components/ImagePullLog.vue';
 import { useRoute } from 'vue-router';
 import Dialog from '../components/Dialog.vue';
@@ -36,8 +36,43 @@ async function updateScenarios(branch: Branch) {
     }
 }
 
+// the version picked in a branch's pull dialog, '' for the branch's latest image
+const pullVersions = ref(new Map<Branch, string>());
+// the versions in the registry, null while they load, 'failed' when the registry can't be read
+const publishedVersions = ref(new Map<Branch, PublishedImageVersion[] | null | 'failed'>());
+const pullVersionId = useId();
+
+async function loadPublishedVersions(branch: Branch, open: boolean) {
+    if (!open) {
+        return;
+    }
+    pullVersions.value.set(branch, '');
+    publishedVersions.value.set(branch, null);
+    const versions = await serversStore.getImageVersions(branch).catch(() => null);
+    publishedVersions.value.set(branch, versions ?? 'failed');
+}
+
+function versionsOf(branch: Branch): PublishedImageVersion[] {
+    const versions = publishedVersions.value.get(branch);
+    return Array.isArray(versions) ? versions : [];
+}
+
+function versionLabel(branch: Branch, version: PublishedImageVersion): string {
+    let label = version.version;
+    if (version.created) {
+        label += ` (built ${new Date(version.created).toLocaleDateString()})`;
+    }
+    if (version.version === versionsOf(branch)[0]?.version) {
+        label += ' · latest';
+    }
+    if (version.version === branchVersions.value.get(branch)) {
+        label += ' · installed';
+    }
+    return label;
+}
+
 async function pullImage(branch: Branch) {
-    await serversStore.pullImage(branch);
+    await serversStore.pullImage(branch, pullVersions.value.get(branch) || undefined);
     await logsStore.loadPullLogs();
 }
 
@@ -174,13 +209,35 @@ updateArsStatus();
 
                     <Dialog
                         :disabled="recreateDisabled"
-                        :triggerLabel="`Pull latest image (${branch})`"
-                        :titleLabel="`Pull latest image (${branch})`"
-                        :description="`Rebuild the ARS container image (Branch: ${branch}) from scratch. Any running servers will be stopped. This operation may take several minutes.`"
+                        :triggerLabel="`Pull image (${branch})`"
+                        :titleLabel="`Pull image (${branch})`"
+                        :description="`Download the ARS container image (Branch: ${branch}). Pick an older version to roll back after a broken update; it is used as the ${branch} image until the next pull. Any running servers will be stopped. This operation may take several minutes.`"
                         :cancelLabel="'Cancel'"
                         :handleLabel="'Start pull'"
                         :handleFunction="() => pullImage(branch)"
-                    ></Dialog>
+                        @update:open="open => loadPublishedVersions(branch, open)"
+                    >
+                        <div class="dialog-fields">
+                            <label class="dialog-field" :for="`${pullVersionId}-${branch}`">
+                                <span>Version</span>
+                                <select
+                                    :id="`${pullVersionId}-${branch}`"
+                                    class="select-input"
+                                    :value="pullVersions.get(branch) ?? ''"
+                                    @change="pullVersions.set(branch, ($event.target as HTMLSelectElement).value)"
+                                >
+                                    <option value="">Latest {{ branch }} image</option>
+                                    <option v-for="published in versionsOf(branch)" :key="published.version" :value="published.version">
+                                        {{ versionLabel(branch, published) }}
+                                    </option>
+                                </select>
+                                <span v-if="publishedVersions.get(branch) === null" class="muted">Loading the versions…</span>
+                                <span v-else-if="publishedVersions.get(branch) === 'failed'" class="muted">
+                                    Can't read the versions from the registry, only the latest image can be pulled.
+                                </span>
+                            </label>
+                        </div>
+                    </Dialog>
                     <button
                         class="btn btn-danger"
                         :disabled="recreateDisabled || !hasImage(branch) || scenarioStore.updating.includes(branch)"
@@ -288,6 +345,24 @@ main {
 .card-foot-note {
     color: var(--ink-3);
     font-size: 12.5px;
+}
+
+.dialog-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+.dialog-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+}
+.muted {
+    font-size: 12.5px;
+    color: var(--ink-3);
 }
 .ars-value {
     display: flex;

@@ -31,8 +31,10 @@ import type {
     PortConflictResponse,
     PortGroup,
     PortGroupRequest,
+    PostPullImageParams,
     PostServerBody,
     ProfileFileListResponse,
+    PublishedImageVersion,
     PublishedPorts,
     PullLog,
     PutDefaultsBody,
@@ -246,6 +248,36 @@ export const getGetImageVersionUrl = (branch: Branch) => {
 
 export const getImageVersion = async (branch: Branch, options?: Parameters<typeof customFetch>[1]): Promise<getImageVersionResponse> => {
     return customFetch<getImageVersionResponse>(getGetImageVersionUrl(branch), {
+        ...options,
+        method: 'GET'
+    });
+};
+
+export type getImageVersionsResponse200 = {
+    data: PublishedImageVersion[];
+    status: 200;
+};
+
+export type getImageVersionsResponse500 = {
+    data: ErrorResponse;
+    status: 500;
+};
+
+export type getImageVersionsResponseSuccess = getImageVersionsResponse200 & {
+    headers: Headers;
+};
+export type getImageVersionsResponseError = getImageVersionsResponse500 & {
+    headers: Headers;
+};
+
+export type getImageVersionsResponse = getImageVersionsResponseSuccess | getImageVersionsResponseError;
+
+export const getGetImageVersionsUrl = (branch: Branch) => {
+    return `/api/v2/image-versions/${branch}`;
+};
+
+export const getImageVersions = async (branch: Branch, options?: Parameters<typeof customFetch>[1]): Promise<getImageVersionsResponse> => {
+    return customFetch<getImageVersionsResponse>(getGetImageVersionsUrl(branch), {
         ...options,
         method: 'GET'
     });
@@ -500,17 +532,40 @@ export type postPullImageResponse200 = {
     status: 200;
 };
 
+export type postPullImageResponse400 = {
+    data: ErrorResponse;
+    status: 400;
+};
+
 export type postPullImageResponseSuccess = postPullImageResponse200 & {
     headers: Headers;
 };
-export type postPullImageResponse = postPullImageResponseSuccess;
-
-export const getPostPullImageUrl = (branch: Branch) => {
-    return `/api/v2/pull/image/${branch}`;
+export type postPullImageResponseError = postPullImageResponse400 & {
+    headers: Headers;
 };
 
-export const postPullImage = async (branch: Branch, options?: Parameters<typeof customFetch>[1]): Promise<postPullImageResponse> => {
-    return customFetch<postPullImageResponse>(getPostPullImageUrl(branch), {
+export type postPullImageResponse = postPullImageResponseSuccess | postPullImageResponseError;
+
+export const getPostPullImageUrl = (branch: Branch, params?: PostPullImageParams) => {
+    const normalizedParams = new URLSearchParams();
+
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+
+    const stringifiedParams = normalizedParams.toString();
+
+    return stringifiedParams.length > 0 ? `/api/v2/pull/image/${branch}?${stringifiedParams}` : `/api/v2/pull/image/${branch}`;
+};
+
+export const postPullImage = async (
+    branch: Branch,
+    params?: PostPullImageParams,
+    options?: Parameters<typeof customFetch>[1]
+): Promise<postPullImageResponse> => {
+    return customFetch<postPullImageResponse>(getPostPullImageUrl(branch, params), {
         ...options,
         method: 'POST'
     });

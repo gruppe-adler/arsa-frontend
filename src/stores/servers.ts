@@ -28,13 +28,14 @@ import {
     FileContentResponse,
     LogFileChunkResponse,
     ProfileFileListResponse,
+    PublishedImageVersion,
     LogType,
     PlayerIdentityId,
     ResultLogs,
     ResultSize,
     Server
 } from '../api/model';
-import { getImageVersion, postPullImage } from '../api/backend';
+import { getImageVersion, getImageVersions, postPullImage } from '../api/backend';
 import type { FetchOptions } from '../utils/fetcher';
 import { useLiveStore } from './live';
 
@@ -136,9 +137,18 @@ export const useServersStore = defineStore('servers', {
             }
             return this.arsStatus;
         },
-        async pullImage(branch: Branch): Promise<boolean> {
-            const result = await postPullImage(branch);
+        /** Pulls the branch's latest image, or with `version` that version's image */
+        async pullImage(branch: Branch, version?: string): Promise<boolean> {
+            const result = await postPullImage(branch, version ? { version } : undefined);
             return result.status === 200;
+        },
+        /** The versions of the branch's image in the registry, newest first */
+        async getImageVersions(branch: Branch): Promise<PublishedImageVersion[] | null> {
+            const result = await getImageVersions(branch);
+            if (result.status === 200) {
+                return result.data;
+            }
+            return null;
         },
         async isRunningUpdate(uuid: string, isRunning: boolean): Promise<void> {
             if (!isRunning) {

@@ -23,10 +23,15 @@ const props = defineProps({
     handleLabel: String,
     handleFunction: Function
 });
+
+const emit = defineEmits<{
+    /** The dialog opened or closed */
+    'update:open': [open: boolean];
+}>();
 </script>
 
 <template>
-    <AlertDialogRoot>
+    <AlertDialogRoot @update:open="open => emit('update:open', open)">
         <AlertDialogTrigger :class="props.triggerClass" :disabled="props.disabled"> {{ props.triggerLabel }} </AlertDialogTrigger>
         <AlertDialogPortal>
             <AlertDialogOverlay class="AlertDialogOverlay" />

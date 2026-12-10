@@ -152,6 +152,45 @@
         }
       }
     },
+    "/api/v2/image-versions/{branch}": {
+      "get": {
+        "tags": ["image"],
+        "operationId": "get_image_versions",
+        "parameters": [
+          {
+            "name": "branch",
+            "in": "path",
+            "description": "Branch to pull",
+            "required": true,
+            "schema": { "$ref": "#/components/schemas/Branch" },
+            "example": "stable"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Versions of the branch's image that can be pulled, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublishedImageVersion"
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The registry can't be read",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/logs": {
       "get": {
         "tags": ["log"],
@@ -425,6 +464,14 @@
             "required": true,
             "schema": { "$ref": "#/components/schemas/Branch" },
             "example": "stable"
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "description": "Version to pull, one of `/image-versions/{branch}`. Omit to pull the branch's latest image.",
+            "required": false,
+            "schema": { "type": ["string", "null"] },
+            "example": "1.9.0.42"
           }
         ],
         "responses": {
@@ -433,6 +480,14 @@
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "A pull is already running, or the version isn't a version",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
@@ -2893,6 +2948,21 @@
           "files": { "type": "array", "items": { "type": "string" } }
         }
       },
+      "PublishedImageVersion": {
+        "type": "object",
+        "description": "A version of an image in the registry",
+        "required": ["version"],
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "The version, which is also the image's tag, like `1.9.0.42`"
+          },
+          "created": {
+            "type": ["string", "null"],
+            "description": "When the image was built"
+          }
+        }
+      },
       "PublishedPorts": {
         "type": "object",
         "description": "Which of a server's ports are published on the host. The game port always is; RCON and A2S\nonly when `ARSA_PUBLISH_RCON` and `ARSA_PUBLISH_A2S` say so. The backend reaches both over\nthe server network either way.",
@@ -3016,19 +3086,19 @@
         "properties": {
           "authorName": {
             "type": ["string", "null"],
-            "description": "Upstream omits this for some scenarios — not guaranteed present."
+            "description": "Upstream omits this for some scenarios \u2014 not guaranteed present."
           },
           "description": {
             "type": ["string", "null"],
-            "description": "Upstream omits this for some scenarios — not guaranteed present."
+            "description": "Upstream omits this for some scenarios \u2014 not guaranteed present."
           },
           "gameId": {
             "type": "string",
-            "description": "Enfusion game ID string, e.g. `{E2EC49F1…}Missions/…/Arland.conf`"
+            "description": "Enfusion game ID string, e.g. `{E2EC49F1\u2026}Missions/\u2026/Arland.conf`"
           },
           "gameMode": {
             "type": ["string", "null"],
-            "description": "Upstream omits this for some scenarios — not guaranteed present."
+            "description": "Upstream omits this for some scenarios \u2014 not guaranteed present."
           },
           "image": {
             "oneOf": [
