@@ -2045,7 +2045,7 @@
       "get": {
         "tags": ["workshop"],
         "summary": "List scenarios and dependencies for a workshop asset",
-        "description": "Read from the upstream asset detail page (`/workshop/{id}-asset.json`).\nReturns the scenarios bundled with the asset's current version, plus the\nfull resolved dependency list.",
+        "description": "Read from the upstream asset detail page.\nReturns the scenarios bundled with the asset's current version, plus the\nfull resolved dependency list.",
         "operationId": "get_workshop_scenarios",
         "parameters": [
           {

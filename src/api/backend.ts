@@ -1755,7 +1755,7 @@ export const getGetWorkshopScenariosUrl = (id: string) => {
 };
 
 /**
- * Read from the upstream asset detail page (`/workshop/{id}-asset.json`).
+ * Read from the upstream asset detail page.
  * Returns the scenarios bundled with the asset's current version, plus the
  * full resolved dependency list.
  * @summary List scenarios and dependencies for a workshop asset

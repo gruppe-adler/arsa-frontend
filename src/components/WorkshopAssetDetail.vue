@@ -79,6 +79,9 @@ const scenarioEntries = computed<ScenarioEntry[]>(
     () => detail.value?.version_detail.scenarios.map(s => ({ name: s.name, path: s.gameId })) ?? []
 );
 
+// The search result can be up to an hour old (upstream's CDN cache), the detail is fresher.
+const current = computed(() => detail.value?.asset ?? props.asset);
+
 const images = computed(() => {
     const d = detail.value?.asset;
     if (!d) return props.asset.previews;
@@ -349,11 +352,11 @@ function formatNumber(n: number): string {
             <div class="stats">
                 <div class="stat">
                     <span class="stat-label">Version</span>
-                    <span class="stat-value">{{ asset.currentVersionNumber }}</span>
+                    <span class="stat-value">{{ current.currentVersionNumber }}</span>
                 </div>
                 <div class="stat">
                     <span class="stat-label">Size</span>
-                    <span class="stat-value">{{ formatBytes(asset.currentVersionSize) }}</span>
+                    <span class="stat-value">{{ formatBytes(current.currentVersionSize) }}</span>
                 </div>
                 <div v-if="detail" class="stat">
                     <span class="stat-label">Game version</span>
@@ -400,7 +403,7 @@ function formatNumber(n: number): string {
 
             <!-- Changelog -->
             <div v-if="detail && detail.version_detail.changelog" class="section">
-                <h3 class="section-title">Changelog ({{ asset.currentVersionNumber }})</h3>
+                <h3 class="section-title">Changelog ({{ current.currentVersionNumber }})</h3>
                 <pre class="log-block">{{ detail.version_detail.changelog }}</pre>
             </div>
 
