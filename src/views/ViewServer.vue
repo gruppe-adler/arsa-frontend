@@ -81,10 +81,10 @@ const isFormTab = computed(() => activeTab.value === 'settings' || activeTab.val
             <h1>
                 {{ server.name }}
                 <span v-if="server.isRunning" class="badge"><span class="dot green"></span>Online</span>
+                <span v-else class="badge offline"><span class="dot"></span>Offline</span>
                 <span v-if="server.isRunning && liveStatus" class="badge players-badge" title="Players online, from A2S">
                     {{ liveStatus.playerCount }} / {{ liveStatus.maxPlayers }} players
                 </span>
-                <span v-else class="badge offline"><span class="dot"></span>Offline</span>
             </h1>
             <div class="header-actions">
                 <button class="btn" type="button" @click="onClone">Clone</button>
