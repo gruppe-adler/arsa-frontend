@@ -2,6 +2,14 @@
     Header set Cache-Control "no-cache, no-store, must-revalidate"
     Header set Pragma "no-cache"
     Header set Expires 0
+
+    # Browsers may keep the favicon for a day, so it doesn't vanish from open tabs when they
+    # ask for it while a deploy restarts the container.
+    <Files "favicon.ico">
+        Header set Cache-Control "public, max-age=86400"
+        Header unset Pragma
+        Header unset Expires
+    </Files>
 </IfModule>
 
 <IfModule mod_negotiation.c>
