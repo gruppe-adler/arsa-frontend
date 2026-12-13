@@ -475,9 +475,10 @@ defineExpose({
                         <FormNumberInput
                             v-model="server.config.game.gameProperties.serverMinGrassDistance"
                             :name="'serverMinGrassDistance'"
-                            :tooltip="'Minimum grass render distance in meters for all players. Prevents players from disabling grass for unfair advantage. 0 = no minimum. Range: 0-150, Default: 0'"
-                            :minVal="0"
+                            :tooltip="'Minimum grass render distance in meters for all players. Prevents players from disabling grass for unfair advantage. 0 = no minimum. Range: 0 or 50-150, Default: 50'"
+                            :minVal="50"
                             :maxVal="150"
+                            :alsoAllowed="0"
                             :readonly="props.readonly"
                             fieldId="gameProperties.serverMinGrassDistance"
                             @violation="v => setViolation('gameProperties.serverMinGrassDistance', 'settings', 'advanced', v)"

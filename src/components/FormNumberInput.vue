@@ -11,6 +11,8 @@ const props = defineProps({
     tooltip: String,
     minVal: Number,
     maxVal: Number,
+    /** A valid value outside of minVal and maxVal. */
+    alsoAllowed: Number,
     fieldId: String
 });
 
@@ -38,8 +40,8 @@ watch(
         const numeric = value === '' ? NaN : Number(value);
         const invalid =
             !Number.isFinite(numeric) ||
-            (props.minVal !== undefined && numeric < props.minVal) ||
-            (props.maxVal !== undefined && numeric > props.maxVal);
+            (numeric !== props.alsoAllowed &&
+                ((props.minVal !== undefined && numeric < props.minVal) || (props.maxVal !== undefined && numeric > props.maxVal)));
 
         if (!invalid) {
             model.value = numeric;
