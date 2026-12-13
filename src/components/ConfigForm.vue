@@ -189,7 +189,10 @@ defineExpose({
                             :name="'admins'"
                             :tooltip="'List of admin identities (BI UID format: 8-4-4-4-12 hex, or Steam ID: 17 digits). These players have permanent admin rights without password.'"
                             :regEx="['^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', '^[0-9]{17}$']"
+                            :formatHint="'An admin is an identity ID (8-4-4-4-12 hex, lowercase) or a Steam ID (17 digits).'"
                             :readonly="props.readonly"
+                            fieldId="game.admins"
+                            @violation="v => setViolation('game.admins', 'settings', 'server', v)"
                         />
                         <MissionSelect
                             v-model="server.config.game.scenarioId"
@@ -402,12 +405,16 @@ defineExpose({
                             :name="'blacklist'"
                             :tooltip="'List of IPs or identity IDs blocked from RCON access. Use to ban specific admins or addresses. Default: []'"
                             :readonly="props.readonly"
+                            fieldId="rcon.blacklist"
+                            @violation="v => setViolation('rcon.blacklist', 'settings', 'advanced', v)"
                         />
                         <FormMultiSelectModInput
                             v-model="server.config.rcon.whitelist"
                             :name="'whitelist'"
                             :tooltip="'List of IPs or identity IDs allowed RCON access. When set, only these can connect. Overrides blacklist. Default: []'"
                             :readonly="props.readonly"
+                            fieldId="rcon.whitelist"
+                            @violation="v => setViolation('rcon.whitelist', 'settings', 'advanced', v)"
                         />
                     </div>
                 </div>
@@ -566,6 +573,8 @@ defineExpose({
                             :tooltip="'List of worlds/scenarios to disable AI navmesh streaming for. Can improve performance on static missions. Leave empty for default behavior. Optional parameter.'"
                             :optionalParam="true"
                             :readonly="props.readonly"
+                            fieldId="operating.disableNavmeshStreaming"
+                            @violation="v => setViolation('operating.disableNavmeshStreaming', 'settings', 'advanced', v)"
                         />
                         <FormCheckboxInput
                             v-model="server.config.operating.disableServerShutdown"
@@ -641,6 +650,7 @@ defineExpose({
                         :name="'mods'"
                         :readonly="props.readonly"
                         @setScenario="server.config.game.scenarioId = $event"
+                        @violation="v => setViolation('mods.edit', 'mods', undefined, v)"
                     />
                 </div>
             </div> </template
