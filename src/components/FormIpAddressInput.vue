@@ -13,7 +13,9 @@ const props = defineProps({
     readonly: Boolean,
     tooltip: String,
     name: String,
-    fieldId: String
+    fieldId: String,
+    /** Allows an empty field, and says in it what empty means. */
+    emptyPlaceholder: String
 });
 
 const emit = defineEmits<{ violation: [isViolating: boolean] }>();
@@ -27,7 +29,8 @@ const style = ref('');
 watch(
     model,
     value => {
-        if (!isIPv4(value)) {
+        const allowedEmpty = props.emptyPlaceholder !== undefined && value === '';
+        if (!allowedEmpty && !isIPv4(value)) {
             style.value = 'background: rgba(255,0,0,0.5);';
             if (!violation.value) {
                 violation.value = true;
@@ -56,7 +59,15 @@ async function getPublicIp(): Promise<void> {
             <InfoTooltip v-if="tooltip" :content="tooltip" />
         </div>
         <div class="form-custom-input">
-            <input :id="controlId" v-model="model" class="ip-address-input" type="text" :disabled="props.readonly" :style="style" />
+            <input
+                :id="controlId"
+                v-model="model"
+                class="ip-address-input"
+                type="text"
+                :placeholder="emptyPlaceholder"
+                :disabled="props.readonly"
+                :style="style"
+            />
             <button class="form-input-button" type="button" :disabled="props.readonly" @click="getPublicIp">Auto</button>
         </div>
     </div>

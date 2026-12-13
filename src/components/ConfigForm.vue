@@ -302,7 +302,8 @@ defineExpose({
                         <FormIpAddressInput
                             v-model="server.config.publicAddress"
                             :name="'publicAddress'"
-                            :tooltip="'Public IP address advertised to server browser and players. Leave empty for automatic detection. Required if behind NAT/firewall. Default: auto-detect'"
+                            :tooltip="'Public IP address advertised to server browser and players. Leave empty for automatic detection. Set it if the detected address is wrong, e.g. behind NAT. Default: auto-detect'"
+                            :emptyPlaceholder="'Detected automatically'"
                             :readonly="props.readonly"
                             fieldId="network.publicAddress"
                             @violation="v => setViolation('network.publicAddress', 'settings', 'advanced', v)"
