@@ -4,6 +4,7 @@ import Ajv from 'ajv';
 import ajvFormats from 'ajv-formats';
 import ajvKeywords from 'ajv-keywords';
 import { arsConfigSchema } from '../utils/json-schema';
+import { describeConfigErrors } from '../utils/configValidation';
 import { defaultConfig } from '../utils/defaults';
 import { Server, ServerConfig } from '../api/model';
 import { useToast } from '../composables/useToast';
@@ -52,8 +53,9 @@ function uploadConfig() {
                 return;
             }
             if (!validate(json)) {
-                toast.error('JSON validation failed', 'See browser console for details.');
-                console.error(validate.errors);
+                const problems = describeConfigErrors(validate.errors);
+                toast.error('JSON validation failed', problems.slice(0, 3).join('; ') + (problems.length > 3 ? '; …' : ''));
+                console.error(problems);
             } else {
                 server.value.config = json;
             }

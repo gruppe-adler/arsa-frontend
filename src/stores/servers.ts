@@ -21,6 +21,7 @@ import {
     getProfileFilesForServer,
     getProfileFileForServer
 } from '../utils/api';
+import { assertValidConfig } from '../utils/configValidation';
 import {
     ArsStatus,
     Branch,
@@ -61,9 +62,11 @@ export const useServersStore = defineStore('servers', {
             return await getServer(uuid);
         },
         async add(server: Server): Promise<string> {
+            assertValidConfig(server.config);
             return await addServer(server);
         },
         async update(server: Server): Promise<boolean> {
+            assertValidConfig(server.config);
             return await updateServer(server);
         },
         async start(uuid: string): Promise<boolean> {

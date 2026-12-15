@@ -1,5 +1,8 @@
 import S from 'fluent-json-schema';
 
+// arsa-backend checks the same rules when a server or the defaults are saved
+// (src/models/config_validation.rs). Change both together.
+
 const PLATFORM = {
     PLATFORM_PC: 'PLATFORM_PC',
     PLATFORM_XBL: 'PLATFORM_XBL',
@@ -26,7 +29,7 @@ const arsMod = S.object()
         'version',
         S.raw({
             type: 'string',
-            regexp: { pattern: '^[0-9]+.[0-9]+.[0-9]+$', flags: 's' }
+            regexp: { pattern: '^[0-9]+\\.[0-9]+\\.[0-9]+$', flags: 's' }
         })
     )
     .prop('required', S.boolean());
@@ -62,12 +65,12 @@ export const arsConfigSchema = S.object()
             .required()
             .prop('port', S.number().minimum(1).maximum(65535).default(19999))
             .required()
+            /* empty: the backend gives the server a random one */
             .prop(
                 'password',
                 S.raw({
                     type: 'string',
-                    minLength: 3,
-                    regexp: { pattern: '^\\S*$', flags: 's' } /* no whitespaces */
+                    anyOf: [{ const: '' }, { type: 'string', minLength: 3, regexp: { pattern: '^\\S*$', flags: 's' } } /* no whitespaces */]
                 })
             )
             .required()
@@ -117,7 +120,7 @@ export const arsConfigSchema = S.object()
                 'scenarioId',
                 S.raw({
                     type: 'string',
-                    regexp: { pattern: '^{[0-9A-F]{16}}.+.conf$', flags: 's' }
+                    regexp: { pattern: '^\\{[0-9A-F]{16}\\}.+\\.conf$', flags: 's' }
                 })
             )
             .required()
@@ -183,7 +186,7 @@ export const arsConfigSchema = S.object()
             .required()
             .prop('playerSaveTime', S.number().minimum(1).default(120))
             .required()
-            .prop('aiLimit', S.number().default(-1))
+            .prop('aiLimit', S.number().minimum(-1).default(-1))
             .required()
             .prop('slotReservationTimeout', S.number().minimum(5).maximum(300).default(60))
             .required()
