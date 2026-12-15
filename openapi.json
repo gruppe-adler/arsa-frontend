@@ -92,21 +92,20 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  { "$ref": "#/components/schemas/StartupParameterWrapper" },
-                  {
-                    "type": "object",
-                    "required": ["name", "branch", "config"],
-                    "properties": {
-                      "branch": {
-                        "$ref": "#/components/schemas/Branch",
-                        "default": "Branch::Stable"
-                      },
-                      "config": { "$ref": "#/components/schemas/ServerConfig" },
-                      "name": { "type": "string" }
-                    }
+                "type": "object",
+                "required": ["name", "branch", "config", "startupParameters"],
+                "properties": {
+                  "branch": {
+                    "$ref": "#/components/schemas/Branch",
+                    "default": "Branch::Stable"
+                  },
+                  "config": { "$ref": "#/components/schemas/ServerConfig" },
+                  "name": { "type": "string" },
+                  "startupParameters": {
+                    "type": "array",
+                    "items": { "$ref": "#/components/schemas/StartupParameter" }
                   }
-                ]
+                }
               }
             }
           },
@@ -606,34 +605,34 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  { "$ref": "#/components/schemas/StartupParameterWrapper" },
-                  {
-                    "type": "object",
-                    "required": [
-                      "name",
-                      "isRunning",
-                      "branch",
-                      "playerCount",
-                      "config"
-                    ],
-                    "properties": {
-                      "branch": {
-                        "$ref": "#/components/schemas/Branch",
-                        "default": "Branch::Stable"
-                      },
-                      "config": { "$ref": "#/components/schemas/ServerConfig" },
-                      "isRunning": { "type": "boolean" },
-                      "name": { "type": "string" },
-                      "playerCount": {
-                        "type": "integer",
-                        "format": "int32",
-                        "minimum": 0
-                      },
-                      "uuid": { "type": "string", "format": "uuid" }
-                    }
-                  }
-                ]
+                "type": "object",
+                "required": [
+                  "name",
+                  "isRunning",
+                  "branch",
+                  "playerCount",
+                  "config",
+                  "startupParameters"
+                ],
+                "properties": {
+                  "branch": {
+                    "$ref": "#/components/schemas/Branch",
+                    "default": "Branch::Stable"
+                  },
+                  "config": { "$ref": "#/components/schemas/ServerConfig" },
+                  "isRunning": { "type": "boolean" },
+                  "name": { "type": "string" },
+                  "playerCount": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  },
+                  "startupParameters": {
+                    "type": "array",
+                    "items": { "$ref": "#/components/schemas/StartupParameter" }
+                  },
+                  "uuid": { "type": "string", "format": "uuid" }
+                }
               },
               "example": {
                 "branch": "stable",
@@ -699,13 +698,7 @@
                 "isRunning": false,
                 "name": "My Arma Server",
                 "startupParameters": [
-                  {
-                    "enabled": true,
-                    "parameter": "port",
-                    "tooltip": "Server port",
-                    "type": "number",
-                    "value": 2302
-                  }
+                  { "enabled": true, "parameter": "maxFPS", "value": 30 }
                 ]
               }
             }
@@ -739,34 +732,34 @@
           "content": {
             "application/json": {
               "schema": {
-                "allOf": [
-                  { "$ref": "#/components/schemas/StartupParameterWrapper" },
-                  {
-                    "type": "object",
-                    "required": [
-                      "name",
-                      "isRunning",
-                      "branch",
-                      "playerCount",
-                      "config"
-                    ],
-                    "properties": {
-                      "branch": {
-                        "$ref": "#/components/schemas/Branch",
-                        "default": "Branch::Stable"
-                      },
-                      "config": { "$ref": "#/components/schemas/ServerConfig" },
-                      "isRunning": { "type": "boolean" },
-                      "name": { "type": "string" },
-                      "playerCount": {
-                        "type": "integer",
-                        "format": "int32",
-                        "minimum": 0
-                      },
-                      "uuid": { "type": "string", "format": "uuid" }
-                    }
-                  }
-                ]
+                "type": "object",
+                "required": [
+                  "name",
+                  "isRunning",
+                  "branch",
+                  "playerCount",
+                  "config",
+                  "startupParameters"
+                ],
+                "properties": {
+                  "branch": {
+                    "$ref": "#/components/schemas/Branch",
+                    "default": "Branch::Stable"
+                  },
+                  "config": { "$ref": "#/components/schemas/ServerConfig" },
+                  "isRunning": { "type": "boolean" },
+                  "name": { "type": "string" },
+                  "playerCount": {
+                    "type": "integer",
+                    "format": "int32",
+                    "minimum": 0
+                  },
+                  "startupParameters": {
+                    "type": "array",
+                    "items": { "$ref": "#/components/schemas/StartupParameter" }
+                  },
+                  "uuid": { "type": "string", "format": "uuid" }
+                }
               },
               "example": {
                 "branch": "stable",
@@ -832,13 +825,7 @@
                 "isRunning": false,
                 "name": "My Arma Server",
                 "startupParameters": [
-                  {
-                    "enabled": true,
-                    "parameter": "port",
-                    "tooltip": "Server port",
-                    "type": "number",
-                    "value": 2302
-                  }
+                  { "enabled": true, "parameter": "maxFPS", "value": 30 }
                 ]
               }
             }
@@ -2001,7 +1988,7 @@
       "get": {
         "tags": ["workshop"],
         "summary": "Get full details for a single workshop asset, including its changelog",
-        "description": "The `id` path parameter is the asset ID (e.g. `5965550F24A0C152`).\nThe upstream slug format `{id}-{name}` is constructed automatically — just\npass the bare hex ID.",
+        "description": "The `id` path parameter is the asset ID (e.g. `5965550F24A0C152`).\nThe upstream slug format `{id}-{name}` is constructed automatically \u2014 just\npass the bare hex ID.",
         "operationId": "get_workshop_detail",
         "parameters": [
           {
@@ -3140,34 +3127,30 @@
         }
       },
       "Server": {
-        "allOf": [
-          { "$ref": "#/components/schemas/StartupParameterWrapper" },
-          {
-            "type": "object",
-            "required": [
-              "name",
-              "isRunning",
-              "branch",
-              "playerCount",
-              "config"
-            ],
-            "properties": {
-              "branch": {
-                "$ref": "#/components/schemas/Branch",
-                "default": "Branch::Stable"
-              },
-              "config": { "$ref": "#/components/schemas/ServerConfig" },
-              "isRunning": { "type": "boolean" },
-              "name": { "type": "string" },
-              "playerCount": {
-                "type": "integer",
-                "format": "int32",
-                "minimum": 0
-              },
-              "uuid": { "type": "string", "format": "uuid" }
-            }
-          }
-        ]
+        "type": "object",
+        "required": [
+          "name",
+          "isRunning",
+          "branch",
+          "playerCount",
+          "config",
+          "startupParameters"
+        ],
+        "properties": {
+          "branch": {
+            "$ref": "#/components/schemas/Branch",
+            "default": "Branch::Stable"
+          },
+          "config": { "$ref": "#/components/schemas/ServerConfig" },
+          "isRunning": { "type": "boolean" },
+          "name": { "type": "string" },
+          "playerCount": { "type": "integer", "format": "int32", "minimum": 0 },
+          "startupParameters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StartupParameter" }
+          },
+          "uuid": { "type": "string", "format": "uuid" }
+        }
       },
       "ServerConfig": {
         "type": "object",
@@ -3193,21 +3176,20 @@
         }
       },
       "ServerDefaults": {
-        "allOf": [
-          { "$ref": "#/components/schemas/StartupParameterWrapper" },
-          {
-            "type": "object",
-            "required": ["name", "branch", "config"],
-            "properties": {
-              "branch": {
-                "$ref": "#/components/schemas/Branch",
-                "default": "Branch::Stable"
-              },
-              "config": { "$ref": "#/components/schemas/ServerConfig" },
-              "name": { "type": "string" }
-            }
+        "type": "object",
+        "required": ["name", "branch", "config", "startupParameters"],
+        "properties": {
+          "branch": {
+            "$ref": "#/components/schemas/Branch",
+            "default": "Branch::Stable"
+          },
+          "config": { "$ref": "#/components/schemas/ServerConfig" },
+          "name": { "type": "string" },
+          "startupParameters": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/StartupParameter" }
           }
-        ]
+        }
       },
       "Settings": {
         "type": "object",
@@ -3221,28 +3203,22 @@
       },
       "StartupParameter": {
         "type": "object",
+        "description": "A startup parameter as the API hands it out: its definition and the server's value.",
         "required": ["parameter", "tooltip", "enabled", "type"],
         "properties": {
           "enabled": { "type": "boolean" },
-          "maxVal": { "type": ["integer", "null"], "format": "int32" },
-          "minVal": { "type": ["integer", "null"], "format": "int32" },
+          "maxVal": { "type": ["integer", "null"], "format": "int64" },
+          "minVal": { "type": ["integer", "null"], "format": "int64" },
           "parameter": { "type": "string" },
           "tooltip": { "type": "string" },
-          "type": { "type": "string" },
+          "type": {
+            "type": "string",
+            "description": "\"number\", \"string\" or \"select\""
+          },
           "value": {},
           "valueList": {
             "type": ["array", "null"],
             "items": { "type": "string" }
-          }
-        }
-      },
-      "StartupParameterWrapper": {
-        "type": "object",
-        "required": ["startupParameters"],
-        "properties": {
-          "startupParameters": {
-            "type": "array",
-            "items": { "$ref": "#/components/schemas/StartupParameter" }
           }
         }
       },

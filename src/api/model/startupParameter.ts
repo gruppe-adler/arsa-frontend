@@ -5,6 +5,9 @@
  * OpenAPI spec version: 2.0.0
  */
 
+/**
+ * A startup parameter as the API hands it out: its definition and the server's value.
+ */
 export interface StartupParameter {
     enabled: boolean;
     /** @nullable */
@@ -13,6 +16,7 @@ export interface StartupParameter {
     minVal?: number | null;
     parameter: string;
     tooltip: string;
+    /** "number", "string" or "select" */
     type: string;
     value?: unknown;
     /** @nullable */

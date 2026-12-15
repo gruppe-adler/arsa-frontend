@@ -6,10 +6,11 @@
  */
 import type { Branch } from './branch';
 import type { ServerConfig } from './serverConfig';
-import type { StartupParameterWrapper } from './startupParameterWrapper';
+import type { StartupParameter } from './startupParameter';
 
-export type PutDefaultsBody = StartupParameterWrapper & {
+export type PutDefaultsBody = {
     branch: Branch;
     config: ServerConfig;
     name: string;
+    startupParameters: StartupParameter[];
 };

@@ -6,14 +6,15 @@
  */
 import type { Branch } from './branch';
 import type { ServerConfig } from './serverConfig';
-import type { StartupParameterWrapper } from './startupParameterWrapper';
+import type { StartupParameter } from './startupParameter';
 
-export type PostServerBody = StartupParameterWrapper & {
+export type PostServerBody = {
     branch: Branch;
     config: ServerConfig;
     isRunning: boolean;
     name: string;
     /** @minimum 0 */
     playerCount: number;
+    startupParameters: StartupParameter[];
     uuid?: string;
 };
