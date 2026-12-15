@@ -42,7 +42,8 @@ export const arsConfigSchema = S.object()
     .description('Used in conjunction with Server Settings')
     .prop('bindAddress', S.string().format(S.FORMATS.IPV4).default('0.0.0.0'))
     .prop('bindPort', S.number().minimum(1).maximum(65535).default(2001))
-    .prop('publicAddress', S.string().format(S.FORMATS.IPV4))
+    /* empty: the game server detects it */
+    .prop('publicAddress', S.raw({ type: 'string', anyOf: [{ type: 'string', format: 'ipv4' }, { const: '' }], default: '' }))
     .prop('publicPort', S.number().minimum(1).maximum(65535).default(2001))
     .required()
     .prop(
