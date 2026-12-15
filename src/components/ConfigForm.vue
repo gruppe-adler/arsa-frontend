@@ -5,15 +5,15 @@ import FormIpAddressInput from './FormIpAddressInput.vue';
 import FormNumberInput from './FormNumberInput.vue';
 import FormPasswordInput from './FormPasswordInput.vue';
 import FormSelectInput from './FormSelectInput.vue';
-import FormMultiSelectInput from './FormMultiSelectInput.vue';
 import FormMultiSelectModInput from './FormMultiSelectModInput.vue';
+import FormCheckboxGroupInput from './FormCheckboxGroupInput.vue';
 import FormCheckboxInput from './FormCheckboxInput.vue';
 import FormJsonInput from './FormJsonInput.vue';
 import FormModsInput from './FormModsInput.vue';
 import FormStartupParameterInput from './FormStartupParameterInput.vue';
 import FormTabs from './FormTabs.vue';
 import MissionSelect from './MissionSelect.vue';
-import { Branch, Server } from '../api/model';
+import { Branch, Platform, Server } from '../api/model';
 import FormAdminInput from './FormAdminInput.vue';
 import FormPortGroupInput from './FormPortGroupInput.vue';
 import { usePortGroupsStore } from '../stores/portGroups';
@@ -85,6 +85,12 @@ settingsStore.load().catch(() => {
 });
 // Ports come from the port group only, so the port fields can't be edited by hand.
 const portsLocked = computed(() => props.readonly || settingsStore.portGroupsOnly);
+
+const platformOptions = [
+    { value: Platform.PLATFORM_PC, label: 'PC' },
+    { value: Platform.PLATFORM_XBL, label: 'Xbox' },
+    { value: Platform.PLATFORM_PSN, label: 'PlayStation' }
+];
 
 type SettingsSubTab = 'server' | 'advanced';
 interface ViolationLocation {
@@ -452,12 +458,15 @@ defineExpose({
                             :tooltip="'Allow crossplay between different platforms (PC, Xbox, PlayStation). Must be supported by all selected platforms. Default: false'"
                             :readonly="props.readonly"
                         />
-                        <FormMultiSelectInput
+                        <FormCheckboxGroupInput
                             v-model="server.config.game.supportedPlatforms"
                             :name="'supportedPlatforms'"
                             :tooltip="'Platforms that can connect to this server. PC: Windows/Linux, XBL: Xbox, PSN: PlayStation. Select multiple for crossplay.'"
-                            :options="['PLATFORM_PC', 'PLATFORM_XBL', 'PLATFORM_PSN']"
+                            :options="platformOptions"
+                            :emptyMessage="'Select at least one platform.'"
                             :readonly="props.readonly"
+                            fieldId="game.supportedPlatforms"
+                            @violation="v => setViolation('game.supportedPlatforms', 'settings', 'advanced', v)"
                         />
                     </div>
                 </div>
