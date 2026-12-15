@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia';
 import { getDefaults, updateDefaults } from '../utils/api';
 import { ServerDefaults } from '../api/model';
+import { assertValidConfig } from '../utils/configValidation';
 
 interface State {
     defaults: ServerDefaults | null;
@@ -18,6 +19,7 @@ export const useDefaultsStore = defineStore('defaults', {
             return this.defaults;
         },
         async update(defaults: ServerDefaults): Promise<ServerDefaults> {
+            assertValidConfig(defaults.config);
             this.defaults = await updateDefaults(defaults);
             return this.defaults;
         }
