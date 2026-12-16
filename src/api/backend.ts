@@ -77,6 +77,16 @@ const getHeaders = (
     return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
 
+const jsonRequestOptions = <Method extends string>(
+    method: Method,
+    body: unknown,
+    headers: globalThis.Parameters<typeof getHeaders>[number]
+) => ({
+    method,
+    headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+    body: JSON.stringify(body)
+});
+
 export type getServersResponse200 = {
     data: Server[];
     status: 200;
@@ -226,9 +236,7 @@ export const putDefaults = async (
 ): Promise<putDefaultsResponse> => {
     return customFetch<putDefaultsResponse>(getPutDefaultsUrl(), {
         ...options,
-        method: 'PUT',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(putDefaultsBody)
+        ...jsonRequestOptions('PUT', putDefaultsBody, options?.headers)
     });
 };
 
@@ -386,9 +394,7 @@ export const postPortGroup = async (
 ): Promise<postPortGroupResponse> => {
     return customFetch<postPortGroupResponse>(getPostPortGroupUrl(), {
         ...options,
-        method: 'POST',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(portGroupRequest)
+        ...jsonRequestOptions('POST', portGroupRequest, options?.headers)
     });
 };
 
@@ -460,9 +466,7 @@ export const putPortGroup = async (
 ): Promise<putPortGroupResponse> => {
     return customFetch<putPortGroupResponse>(getPutPortGroupUrl(id), {
         ...options,
-        method: 'PUT',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(portGroupRequest)
+        ...jsonRequestOptions('PUT', portGroupRequest, options?.headers)
     });
 };
 
@@ -696,9 +700,7 @@ export const getPutServerUrl = () => {
 export const putServer = async (putServerBody: PutServerBody, options?: Parameters<typeof customFetch>[1]): Promise<putServerResponse> => {
     return customFetch<putServerResponse>(getPutServerUrl(), {
         ...options,
-        method: 'PUT',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(putServerBody)
+        ...jsonRequestOptions('PUT', putServerBody, options?.headers)
     });
 };
 
@@ -731,9 +733,7 @@ export const postServer = async (
 ): Promise<postServerResponse> => {
     return customFetch<postServerResponse>(getPostServerUrl(), {
         ...options,
-        method: 'POST',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(postServerBody)
+        ...jsonRequestOptions('POST', postServerBody, options?.headers)
     });
 };
 
@@ -1140,9 +1140,7 @@ export const putProfileFile = async (
 ): Promise<putProfileFileResponse> => {
     return customFetch<putProfileFileResponse>(getPutProfileFileUrl(id, path), {
         ...options,
-        method: 'PUT',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(editProfileFileRequest)
+        ...jsonRequestOptions('PUT', editProfileFileRequest, options?.headers)
     });
 };
 
@@ -1193,9 +1191,7 @@ export const postRconCommand = async (
 ): Promise<postRconCommandResponse> => {
     return customFetch<postRconCommandResponse>(getPostRconCommandUrl(id), {
         ...options,
-        method: 'POST',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(rconCommandRequest)
+        ...jsonRequestOptions('POST', rconCommandRequest, options?.headers)
     });
 };
 
@@ -1246,9 +1242,7 @@ export const postRconBan = async (
 ): Promise<postRconBanResponse> => {
     return customFetch<postRconBanResponse>(getPostRconBanUrl(id), {
         ...options,
-        method: 'POST',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(banRequest)
+        ...jsonRequestOptions('POST', banRequest, options?.headers)
     });
 };
 
@@ -1339,9 +1333,7 @@ export const postRconKick = async (
 ): Promise<postRconKickResponse> => {
     return customFetch<postRconKickResponse>(getPostRconKickUrl(id), {
         ...options,
-        method: 'POST',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(kickRequest)
+        ...jsonRequestOptions('POST', kickRequest, options?.headers)
     });
 };
 
@@ -1427,9 +1419,7 @@ export const postRconUnban = async (
 ): Promise<postRconUnbanResponse> => {
     return customFetch<postRconUnbanResponse>(getPostRconUnbanUrl(id), {
         ...options,
-        method: 'POST',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(unbanRequest)
+        ...jsonRequestOptions('POST', unbanRequest, options?.headers)
     });
 };
 
@@ -1601,9 +1591,7 @@ export const getPutSettingsUrl = () => {
 export const putSettings = async (settings: Settings, options?: Parameters<typeof customFetch>[1]): Promise<putSettingsResponse> => {
     return customFetch<putSettingsResponse>(getPutSettingsUrl(), {
         ...options,
-        method: 'PUT',
-        headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-        body: JSON.stringify(settings)
+        ...jsonRequestOptions('PUT', settings, options?.headers)
     });
 };
 
