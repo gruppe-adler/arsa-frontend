@@ -82,7 +82,6 @@ export * from './serverConfig';
 export * from './serverDefaults';
 export * from './settings';
 export * from './startupParameter';
-export * from './startupParameterWrapper';
 export * from './successResponse';
 export * from './unbanRequest';
 export * from './uuidResponse';
