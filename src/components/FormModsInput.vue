@@ -126,7 +126,6 @@ const filteredMods = computed(() => {
         m => m.modId === editingModId.value || m.name.toLowerCase().includes(q) || m.modId.toLowerCase().includes(q)
     );
 });
-const headListTop = computed(() => (localMods.value.length > 0 ? '48.5px' : '0'));
 const checkedIds = ref<Set<string>>(new Set());
 const selectedModId = ref<string | null>(null);
 const highlightedDepIds = ref<Set<string>>(new Set());
@@ -686,46 +685,48 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                     </div>
                 </div>
                 <div class="mods-list">
-                    <div v-if="localMods.length > 0" class="mods-search">
-                        <svg
-                            class="mods-search-icon"
-                            width="13"
-                            height="13"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                        >
-                            <circle cx="11" cy="11" r="7" />
-                            <path d="M21 21l-4.3-4.3" />
-                        </svg>
-                        <label class="sr-only" :for="filterInputId">Filter mods</label>
-                        <input
-                            :id="filterInputId"
-                            v-model="modSearchQuery"
-                            type="text"
-                            class="mods-search-input"
-                            placeholder="Filter by name or modId…"
-                        />
-                        <button
-                            v-if="modSearchQuery"
-                            type="button"
-                            class="mods-search-clear"
-                            aria-label="Clear filter"
-                            @click="modSearchQuery = ''"
-                        >
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M18 6L6 18M6 6l12 12" />
+                    <div class="mods-list-sticky">
+                        <div v-if="localMods.length > 0" class="mods-search">
+                            <svg
+                                class="mods-search-icon"
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <circle cx="11" cy="11" r="7" />
+                                <path d="M21 21l-4.3-4.3" />
                             </svg>
-                        </button>
-                        <span v-if="modSearchQuery" class="mods-search-count">{{ filteredMods.length }} / {{ localMods.length }}</span>
-                    </div>
-                    <div class="mods-list-head">
-                        <span class="col-check"></span>
-                        <span class="col-name">Mod</span>
-                        <span class="col-required" title="Required">Req.</span>
-                        <span class="col-version">Version</span>
-                        <span class="col-actions"></span>
+                            <label class="sr-only" :for="filterInputId">Filter mods</label>
+                            <input
+                                :id="filterInputId"
+                                v-model="modSearchQuery"
+                                type="text"
+                                class="mods-search-input"
+                                placeholder="Filter by name or modId…"
+                            />
+                            <button
+                                v-if="modSearchQuery"
+                                type="button"
+                                class="mods-search-clear"
+                                aria-label="Clear filter"
+                                @click="modSearchQuery = ''"
+                            >
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 6L6 18M6 6l12 12" />
+                                </svg>
+                            </button>
+                            <span v-if="modSearchQuery" class="mods-search-count">{{ filteredMods.length }} / {{ localMods.length }}</span>
+                        </div>
+                        <div class="mods-list-head">
+                            <span class="col-check"></span>
+                            <span class="col-name">Mod</span>
+                            <span class="col-required" title="Required">Req.</span>
+                            <span class="col-version">Version</span>
+                            <span class="col-actions"></span>
+                        </div>
                     </div>
                     <div v-if="localMods.length === 0" class="mods-list-empty">No mods added yet.</div>
                     <div v-else-if="filteredMods.length === 0" class="mods-list-empty">No mods match "{{ modSearchQuery }}".</div>
@@ -1245,10 +1246,15 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
     padding: 6px 10px;
 }
 
-.mods-search {
+/* The filter and the header stick as one block: the filter is taller inline than in the expanded overlay. */
+.mods-list-sticky {
     position: sticky;
     top: 0;
-    z-index: 3;
+    /* Explicit z-index: rows contain positioned (.switch) elements, which
+       would otherwise paint over the sticky block per DOM order. */
+    z-index: 2;
+}
+.mods-search {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1298,11 +1304,6 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
 }
 
 .mods-list-head {
-    position: sticky;
-    top: v-bind(headListTop);
-    /* Explicit z-index: rows contain positioned (.switch) elements, which
-       would otherwise paint over the sticky header per DOM order. */
-    z-index: 2;
     font-family: 'Geist Mono', ui-monospace, monospace;
     font-size: 11px;
     text-transform: uppercase;
