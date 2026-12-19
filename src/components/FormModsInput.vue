@@ -126,6 +126,16 @@ const filteredMods = computed(() => {
         m => m.modId === editingModId.value || m.name.toLowerCase().includes(q) || m.modId.toLowerCase().includes(q)
     );
 });
+// A stored list can hold the same mod several times. With modId alone as the key, Vue leaves
+// rows behind when the filter changes, so repeated mods are numbered.
+const filteredRows = computed(() => {
+    const seen = new Map<string, number>();
+    return filteredMods.value.map(mod => {
+        const count = seen.get(mod.modId) ?? 0;
+        seen.set(mod.modId, count + 1);
+        return { mod, key: `${mod.modId}-${count}` };
+    });
+});
 const checkedIds = ref<Set<string>>(new Set());
 const selectedModId = ref<string | null>(null);
 const highlightedDepIds = ref<Set<string>>(new Set());
@@ -730,7 +740,7 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                     </div>
                     <div v-if="localMods.length === 0" class="mods-list-empty">No mods added yet.</div>
                     <div v-else-if="filteredMods.length === 0" class="mods-list-empty">No mods match "{{ modSearchQuery }}".</div>
-                    <template v-for="mod in filteredMods" :key="mod.modId">
+                    <template v-for="{ mod, key } in filteredRows" :key="key">
                         <ModEditRow
                             v-if="!props.readonly && editingModId === mod.modId"
                             :mod="mod"
