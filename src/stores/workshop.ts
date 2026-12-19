@@ -2,7 +2,8 @@ import { defineStore } from 'pinia';
 import { Asset, AssetDetailResponse, GetWorkshopParams, GetWorkshopSort } from '../api/model';
 import { getWorkshop, getWorkshopDetail } from '../api/backend';
 
-const PAGE_SIZE = 20;
+// Rows per page on the upstream workshop.
+const PAGE_SIZE = 16;
 
 interface State {
     assets: Asset[];

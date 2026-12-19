@@ -40,7 +40,8 @@ const sortOptions: { value: GetWorkshopSort; label: string }[] = [
 
 async function runSearch(page = 1) {
     await store.runSearch({
-        search: searchInput.value.trim() || null,
+        // Not null: the generated client would send it as the text "null".
+        search: searchInput.value.trim() || undefined,
         sort: sort.value,
         page
     });
