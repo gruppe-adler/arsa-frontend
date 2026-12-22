@@ -123,7 +123,8 @@ const typeConfig: Record<ToastType, TypeConfig> = {
     border: 2px solid var(--line);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     animation: slide-in 0.2s ease;
-    word-break: break-all;
+    /* Breaks only words that are too long for a line, such as ids or URLs in error messages. */
+    overflow-wrap: anywhere;
 }
 
 @keyframes slide-in {
