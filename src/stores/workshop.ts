@@ -5,6 +5,9 @@ import { getWorkshop, getWorkshopDetail } from '../api/backend';
 // Rows per page on the upstream workshop.
 const PAGE_SIZE = 16;
 
+/** Detail lookups that are still running, by asset id. */
+const inFlightDetails = new Map<string, Promise<AssetDetailResponse | undefined>>();
+
 interface State {
     assets: Asset[];
     totalCount: number;
@@ -102,7 +105,8 @@ export const useWorkshopStore = defineStore('workshop', {
             }
         },
 
-        async getDetail(id: string): Promise<AssetDetailResponse | undefined> {
+        /** With `silent`, a failed lookup throws without showing an error toast. */
+        async getDetail(id: string, { silent = false } = {}): Promise<AssetDetailResponse | undefined> {
             if (this.mockDetails) {
                 return this.mockDetails.get(id);
             }
@@ -112,12 +116,19 @@ export const useWorkshopStore = defineStore('workshop', {
                 return cached;
             }
 
-            const result = await getWorkshopDetail(id);
-            if (result.status === 200) {
-                this.detailCache.set(id, result.data);
-                return result.data;
-            }
-            return undefined;
+            // The mod list looks up many mods at once, so a lookup that is already running is shared.
+            const running = inFlightDetails.get(id);
+            if (running) return running;
+
+            const request = getWorkshopDetail(id, { silent })
+                .then(result => {
+                    if (result.status !== 200) return undefined;
+                    this.detailCache.set(id, result.data);
+                    return result.data;
+                })
+                .finally(() => inFlightDetails.delete(id));
+            inFlightDetails.set(id, request);
+            return request;
         }
     }
 });

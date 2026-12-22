@@ -36,6 +36,8 @@ export class ApiError extends Error {
 export type FetchOptions = RequestInit & {
     /** Statuses the caller handles itself, so no error toast is shown for them. */
     silentStatuses?: number[];
+    /** Shows no error toast for any status, for lookups that run in the background. */
+    silent?: boolean;
 };
 
 export const customFetch = async <T>(url: string, options: FetchOptions): Promise<T> => {
@@ -43,7 +45,7 @@ export const customFetch = async <T>(url: string, options: FetchOptions): Promis
         url = API_URL + url;
     }
 
-    const { silentStatuses, ...requestOptions } = options;
+    const { silentStatuses, silent, ...requestOptions } = options;
     const response = await fetch(url, {
         ...requestOptions,
         headers: {
@@ -61,7 +63,7 @@ export const customFetch = async <T>(url: string, options: FetchOptions): Promis
 
         const body = await response.json().catch(() => null);
         const message = body?.message || `Error ${response.status}`;
-        if (silentStatuses?.includes(response.status)) {
+        if (silent || silentStatuses?.includes(response.status)) {
             throw new ApiError(message, response.status, body);
         }
         window.dispatchEvent(

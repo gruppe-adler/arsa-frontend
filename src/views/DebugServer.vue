@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import ConfigForm from '../components/ConfigForm.vue';
 import { defaultConfig, StartupParameters } from '../utils/defaults';
@@ -8,7 +8,8 @@ import { useWorkshopStore } from '../stores/workshop';
 import { mockWorkshopAssets, mockWorkshopDetails } from '../utils/mockWorkshop';
 
 const workshopStore = useWorkshopStore();
-onMounted(() => workshopStore.useMockData(mockWorkshopAssets, mockWorkshopDetails));
+// Set during setup, not on mount: the mods form looks up its mods' dependencies as soon as it is created.
+workshopStore.useMockData(mockWorkshopAssets, mockWorkshopDetails);
 onUnmounted(() => workshopStore.clearMockData());
 
 // Dev-only sandbox for the server-config/mods UI: builds a fully populated
@@ -33,7 +34,9 @@ const mockServer = ref<Server>({
                 { modId: '59E4SIM0003CCCC', name: 'Fox Reforger Flags', required: false, version: '0.9.1' },
                 { modId: '59E4SIM0004DDDD', name: 'Tactical UI Overhaul', required: false },
                 { modId: '59E4SIM0005EEEE', name: 'Project Atlas Terrain', required: true, version: '2.1.0' },
-                { modId: '59E4SIM0006FFFF', name: 'Ambient Civilians', required: false }
+                { modId: '59E4SIM0006FFFF', name: 'Ambient Civilians', required: false },
+                // Depends on "Advanced Animations Core", which isn't listed, so it shows under "Loaded as dependencies".
+                { modId: '59E4SIM0010JJJJ', name: 'Tactical Helmets Pack', required: true }
             ]
         }
     }

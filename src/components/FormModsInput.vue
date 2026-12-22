@@ -22,6 +22,7 @@ import ajvKeywords from 'ajv-keywords';
 import { arsModSchema, arsModsetSchema } from '../utils/json-schema';
 import { Asset, Dependency, Mod, ScenarioEntry } from '../api/model';
 import { useToast } from '../composables/useToast.ts';
+import { ImplicitMod, useImplicitDependencies } from '../composables/useImplicitDependencies';
 import { useWorkshopStore } from '../stores/workshop';
 import { depIdsOf, reforgerWorkshopUrl } from '../utils/workshop';
 import ModEditRow from './ModEditRow.vue';
@@ -136,6 +137,27 @@ const filteredRows = computed(() => {
         return { mod, key: `${mod.modId}-${count}` };
     });
 });
+// The mods the server also loads because a listed mod depends on them.
+const { implicitMods, checking: checkingDeps, unresolvedMods } = useImplicitDependencies(localMods);
+const filteredImplicitMods = computed(() => {
+    const q = modSearchQuery.value.trim().toLowerCase();
+    if (!q) return implicitMods.value;
+    return implicitMods.value.filter(m => m.name.toLowerCase().includes(q) || m.modId.toLowerCase().includes(q));
+});
+
+function requiredByText(implicit: ImplicitMod): string {
+    const names = implicit.requiredBy.map(id => localMods.value.find(m => m.modId === id)?.name || id);
+    if (names.length <= 2) return names.join(' and ');
+    return `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`;
+}
+
+// Listing a dependency lets it be locked to a version, or made optional.
+function addImplicitMod(implicit: ImplicitMod) {
+    if (props.readonly || localMods.value.some(m => m.modId === implicit.modId)) return;
+    localMods.value.push({ modId: implicit.modId, name: implicit.name, required: true });
+    model.value = localMods.value;
+}
+
 const checkedIds = ref<Set<string>>(new Set());
 const selectedModId = ref<string | null>(null);
 const highlightedDepIds = ref<Set<string>>(new Set());
@@ -290,9 +312,10 @@ async function selectMod(mod: Mod) {
     }
 
     try {
-        const detail = await workshopStore.getDetail(mod.modId);
+        const detail = await workshopStore.getDetail(mod.modId, { silent: true });
         const depIds = depIdsOf(detail);
-        highlightedDepIds.value = new Set(depIds.filter(id => localMods.value.some(m => m.modId === id)));
+        // The listed and the implicit rows both show it; ids of neither just match no row.
+        highlightedDepIds.value = new Set(depIds);
         selectedModDepCount.value = depIds.length;
     } catch {
         // Not a resolvable workshop mod (manually added/local) — nothing to highlight.
@@ -300,14 +323,14 @@ async function selectMod(mod: Mod) {
 }
 
 // Finds mods in `candidates` whose own dependency list includes one of
-// `targetIds`, so a removal can warn before orphaning a dependant.
+// `targetIds`, so a removal can say that the server still loads them.
 // Candidates that fail to resolve (manually added/local mods) are skipped.
 async function findDependents(targetIds: Set<string>, candidates: Mod[]): Promise<Mod[]> {
     const dependents: Mod[] = [];
     await Promise.all(
         candidates.map(async mod => {
             try {
-                const detail = await workshopStore.getDetail(mod.modId);
+                const detail = await workshopStore.getDetail(mod.modId, { silent: true });
                 const depIds = (detail?.version_detail.dependencies ?? []).map(d => d.asset?.id);
                 if (depIds.some(id => id && targetIds.has(id))) {
                     dependents.push(mod);
@@ -409,17 +432,14 @@ function saveModEdit(modId: string, edited: Mod) {
     stopModEdit(edited.modId);
 }
 
+function dependentsText(dependents: Mod[]): string {
+    const names = dependents.map(d => d.name || d.modId);
+    return `${names.join(', ')} ${names.length === 1 ? 'depends' : 'depend'}`;
+}
+
 async function removeMod(modId: string) {
     const mod = localMods.value.find(m => m.modId === modId);
     const remaining = localMods.value.filter(m => m.modId !== modId);
-
-    const dependents = await findDependents(new Set([modId]), remaining);
-    if (dependents.length > 0) {
-        const names = dependents.map(d => d.name).join(', ');
-        if (!confirm(`${mod?.name ?? modId} is a dependency of ${names}. Delete it anyway?`)) {
-            return;
-        }
-    }
 
     localMods.value = remaining;
 
@@ -434,25 +454,35 @@ async function removeMod(modId: string) {
     }
 
     model.value = localMods.value;
+
+    // Removing a dependency doesn't stop the server from loading it: it moves to "Loaded as dependencies".
+    const dependents = await findDependents(new Set([modId]), remaining);
+    if (dependents.length > 0) {
+        const unlocked = mod?.version ? ' Its version is no longer locked.' : '';
+        toast.info(
+            `${mod?.name || modId} is still loaded`,
+            `${dependentsText(dependents)} on it, so the server loads it as a dependency.${unlocked}`
+        );
+    }
 }
 
 async function removeChecked() {
     const targetIds = new Set(checkedIds.value);
     const remaining = localMods.value.filter(m => !targetIds.has(m.modId));
 
-    const dependents = await findDependents(targetIds, remaining);
-    if (dependents.length > 0) {
-        const names = dependents.map(d => d.name).join(', ');
-        if (!confirm(`One or more selected mods are a dependency of ${names}. Delete them anyway?`)) {
-            return;
-        }
-    }
-
     localMods.value = remaining;
     checkedIds.value = new Set();
     selectedModId.value = null;
     highlightedDepIds.value = new Set();
     model.value = localMods.value;
+
+    const dependents = await findDependents(targetIds, remaining);
+    if (dependents.length > 0) {
+        toast.info(
+            'Some removed mods are still loaded',
+            `${dependentsText(dependents)} on them, so the server loads them as dependencies.`
+        );
+    }
 }
 
 function importModset() {
@@ -663,6 +693,15 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                         </button>
                     </div>
                     <div class="toolbar-right">
+                        <span v-if="checkingDeps" class="deps-status">Checking dependencies…</span>
+                        <span v-else-if="unresolvedMods.length > 0" class="deps-status">
+                            Dependencies of {{ unresolvedMods.length }} mod{{ unresolvedMods.length === 1 ? '' : 's' }} unknown
+                            <InfoTooltip
+                                side="bottom"
+                                align="end"
+                                :content="`Not found on the Workshop, so the server may load mods that aren't shown here: ${unresolvedMods.map(m => m.name).join(', ')}.`"
+                            />
+                        </span>
                         <span v-if="selectedModId && selectedModDepCount !== null" class="dep-count">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5" />
@@ -728,7 +767,10 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                                     <path d="M18 6L6 18M6 6l12 12" />
                                 </svg>
                             </button>
-                            <span v-if="modSearchQuery" class="mods-search-count">{{ filteredMods.length }} / {{ localMods.length }}</span>
+                            <span v-if="modSearchQuery" class="mods-search-count"
+                                >{{ filteredMods.length + filteredImplicitMods.length }} /
+                                {{ localMods.length + implicitMods.length }}</span
+                            >
                         </div>
                         <div class="mods-list-head">
                             <span class="col-check"></span>
@@ -739,7 +781,9 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                         </div>
                     </div>
                     <div v-if="localMods.length === 0" class="mods-list-empty">No mods added yet.</div>
-                    <div v-else-if="filteredMods.length === 0" class="mods-list-empty">No mods match "{{ modSearchQuery }}".</div>
+                    <div v-else-if="filteredMods.length === 0 && filteredImplicitMods.length === 0" class="mods-list-empty">
+                        No mods match "{{ modSearchQuery }}".
+                    </div>
                     <template v-for="{ mod, key } in filteredRows" :key="key">
                         <ModEditRow
                             v-if="!props.readonly && editingModId === mod.modId"
@@ -985,6 +1029,154 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
                                         <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" />
                                     </svg>
                                 </button>
+                            </span>
+                        </div>
+                    </template>
+
+                    <!-- Mods the server loads anyway, because a listed mod depends on them. -->
+                    <template v-if="filteredImplicitMods.length > 0">
+                        <div class="mods-list-group-head">
+                            <span class="mods-list-group-title">Loaded as dependencies · {{ filteredImplicitMods.length }}</span>
+                            <span class="mods-list-group-desc"
+                                >The server loads these because listed mods depend on them.{{
+                                    props.readonly ? '' : ' Add one to the list to lock its version.'
+                                }}</span
+                            >
+                        </div>
+                        <div
+                            v-for="dep in filteredImplicitMods"
+                            :key="`implicit-${dep.modId}`"
+                            class="mods-list-row is-implicit"
+                            :class="{ 'is-dependency': highlightedDepIds.has(dep.modId) }"
+                            :title="dep.modId"
+                        >
+                            <span class="col-check"></span>
+                            <span class="col-name">
+                                <span class="mod-name-line">
+                                    <svg
+                                        v-if="highlightedDepIds.has(dep.modId)"
+                                        class="dep-icon"
+                                        width="12"
+                                        height="12"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                    >
+                                        <path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5" />
+                                        <path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5" />
+                                    </svg>
+                                    <span class="mod-name">{{ dep.name }}</span>
+                                </span>
+                                <span class="implicit-via">Needed by {{ requiredByText(dep) }}</span>
+                                <span class="id-chip">{{ dep.modId }}</span>
+                            </span>
+                            <span class="col-required"></span>
+                            <span class="col-version">
+                                <span class="badge auto" title="Loaded automatically as a dependency">Auto</span>
+                            </span>
+                            <span class="col-actions">
+                                <!-- Mobile: the actions collapse into a menu (see the 480px media query). -->
+                                <DropdownMenuRoot>
+                                    <DropdownMenuTrigger class="btn-icon row-actions-menu-trigger" title="Mod actions">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                                            <circle cx="5" cy="12" r="2" />
+                                            <circle cx="12" cy="12" r="2" />
+                                            <circle cx="19" cy="12" r="2" />
+                                        </svg>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuPortal>
+                                        <DropdownMenuContent class="row-actions-menu" align="end" :sideOffset="4">
+                                            <DropdownMenuItem
+                                                v-if="!props.readonly"
+                                                class="row-actions-item"
+                                                @select="addImplicitMod(dep)"
+                                            >
+                                                <svg
+                                                    width="13"
+                                                    height="13"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                >
+                                                    <path d="M12 5v14M5 12h14" />
+                                                </svg>
+                                                Add to mod list
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem class="row-actions-item" @select="openWorkshop(dep.modId)">
+                                                <svg
+                                                    width="13"
+                                                    height="13"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2"
+                                                >
+                                                    <circle cx="11" cy="11" r="7" />
+                                                    <path d="M21 21l-4.3-4.3" />
+                                                </svg>
+                                                Open in workshop
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem asChild>
+                                                <a
+                                                    class="row-actions-item"
+                                                    :href="reforgerWorkshopUrl(dep.modId)"
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                >
+                                                    <svg
+                                                        width="13"
+                                                        height="13"
+                                                        viewBox="0 0 24 24"
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        stroke-width="2"
+                                                    >
+                                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                                        <path d="M15 3h6v6M10 14L21 3" />
+                                                    </svg>
+                                                    Open on Reforger Workshop
+                                                </a>
+                                            </DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenuPortal>
+                                </DropdownMenuRoot>
+
+                                <button
+                                    v-if="!props.readonly"
+                                    type="button"
+                                    class="btn-icon row-action-inline"
+                                    title="Add to mod list"
+                                    @click="addImplicitMod(dep)"
+                                >
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 5v14M5 12h14" />
+                                    </svg>
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn-icon row-action-inline"
+                                    title="Open in workshop"
+                                    @click="openWorkshop(dep.modId)"
+                                >
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="7" />
+                                        <path d="M21 21l-4.3-4.3" />
+                                    </svg>
+                                </button>
+                                <a
+                                    class="btn-icon row-action-inline"
+                                    :href="reforgerWorkshopUrl(dep.modId)"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="Open on the Reforger Workshop (new tab)"
+                                >
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                        <path d="M15 3h6v6M10 14L21 3" />
+                                    </svg>
+                                </a>
                             </span>
                         </div>
                     </template>
@@ -1337,6 +1529,60 @@ async function onSetMission({ asset, scenario }: { asset: Asset; scenario: Scena
 }
 .mods-list-row.is-dependency {
     background: color-mix(in oklab, var(--amber), transparent 88%);
+}
+
+/* Mods loaded only as dependencies: tinted, and not selectable like the listed mods. */
+.mods-list-group-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px 6px;
+    background: var(--indigo-soft);
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 1px solid var(--line);
+}
+.mods-list-group-title {
+    font-family: 'Geist Mono', ui-monospace, monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--indigo);
+}
+.mods-list-group-desc {
+    font-size: 12px;
+    color: var(--ink-3);
+}
+.mods-list-row.is-implicit {
+    color: var(--ink-2);
+    background: color-mix(in oklab, var(--indigo-soft), var(--bg) 50%);
+    cursor: default;
+}
+.mods-list-row.is-implicit:hover {
+    background: var(--indigo-soft);
+}
+.mods-list-row.is-implicit.is-dependency {
+    background: color-mix(in oklab, var(--amber), transparent 88%);
+}
+.implicit-via {
+    flex: 1 1 100%;
+    min-width: 0;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.badge.auto {
+    color: var(--indigo);
+    background: color-mix(in oklab, var(--indigo), transparent 88%);
+}
+.deps-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--ink-3);
 }
 
 .mods-list-empty {
