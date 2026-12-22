@@ -284,20 +284,15 @@ defineExpose({
                 <div class="form-section">
                     <div class="form-section-head">
                         <h2>Network — bind &amp; public</h2>
-                        <p>The interface ARS binds to locally, and the address advertised to the server browser.</p>
+                        <p>
+                            The port ARS listens on, on all interfaces of its container, and the address advertised to the server
+                            browser.
+                        </p>
                         <p v-if="settingsStore.portGroupsOnly" class="locked-note">
                             This host only allows port groups. Game, public, A2S and RCON ports come from the port group in the Basic tab.
                         </p>
                     </div>
                     <div class="field-list">
-                        <FormIpAddressInput
-                            v-model="server.config.bindAddress"
-                            :name="'bindAddress'"
-                            :tooltip="'Local IP address the server binds to. Use 0.0.0.0 to listen on all interfaces, or a specific IP for one interface. Default: 0.0.0.0'"
-                            :readonly="props.readonly"
-                            fieldId="network.bindAddress"
-                            @violation="v => setViolation('network.bindAddress', 'settings', 'advanced', v)"
-                        />
                         <FormNumberInput
                             v-model="server.config.bindPort"
                             :name="'bindPort'"
@@ -336,18 +331,11 @@ defineExpose({
                         <h2>A2S query</h2>
                         <p>
                             Endpoint for Steam's A2S server query protocol. ARSA reads player counts from it; trackers like BattleMetrics
-                            need it published on the host. The in-game server browser doesn't use it.
+                            need it published on the host. The in-game server browser doesn't use it. It listens on all interfaces
+                            of the server's container; whether it's reachable from outside depends on the port being published.
                         </p>
                     </div>
                     <div class="field-list">
-                        <FormIpAddressInput
-                            v-model="server.config.a2s.address"
-                            :name="'address'"
-                            :tooltip="'IP address for Steam A2S query protocol. Used by ARSA and server trackers to fetch server info. Use 0.0.0.0 for all interfaces. Required.'"
-                            :readonly="props.readonly"
-                            fieldId="a2s.address"
-                            @violation="v => setViolation('a2s.address', 'settings', 'advanced', v)"
-                        />
                         <FormNumberInput
                             v-model="server.config.a2s.port"
                             :name="'port'"
@@ -365,17 +353,12 @@ defineExpose({
                 <div class="form-section">
                     <div class="form-section-head">
                         <h2>RCON</h2>
-                        <p>Remote console for live administration. Leave disabled if not in use.</p>
+                        <p>
+                            Remote console for live administration. It listens on all interfaces of the server's container; ARSA reaches
+                            it there, and it's only reachable from outside if the host publishes the RCON port.
+                        </p>
                     </div>
                     <div class="field-list">
-                        <FormIpAddressInput
-                            v-model="server.config.rcon.address"
-                            :name="'address'"
-                            :tooltip="'IP address for RCON (Remote Console) access. Use 127.0.0.1 for localhost only, or 0.0.0.0 for external access. Required.'"
-                            :readonly="props.readonly"
-                            fieldId="rcon.address"
-                            @violation="v => setViolation('rcon.address', 'settings', 'advanced', v)"
-                        />
                         <FormNumberInput
                             v-model="server.config.rcon.port"
                             :name="'port'"

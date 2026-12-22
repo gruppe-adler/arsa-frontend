@@ -43,7 +43,8 @@ export const arsConfigSchema = S.object()
     .id('https://arsa.gruppe-adler.de/server-config')
     .title('Arma Reforger Server Config')
     .description('Used in conjunction with Server Settings')
-    .prop('bindAddress', S.string().format(S.FORMATS.IPV4).default('0.0.0.0'))
+    /* ignored: the server always listens on 0.0.0.0 */
+    .prop('bindAddress', S.string().default('0.0.0.0'))
     .prop('bindPort', S.number().minimum(1).maximum(65535).default(2001))
     /* empty: the game server detects it */
     .prop('publicAddress', S.raw({ type: 'string', anyOf: [{ type: 'string', format: 'ipv4' }, { const: '' }], default: '' }))
@@ -52,7 +53,8 @@ export const arsConfigSchema = S.object()
     .prop(
         'a2s',
         S.object()
-            .prop('address', S.string().format(S.FORMATS.IPV4))
+            /* ignored: the server always listens on 0.0.0.0 */
+            .prop('address', S.string())
             .required()
             .prop('port', S.number().minimum(1).maximum(65535).default(17777))
             .required()
@@ -61,7 +63,8 @@ export const arsConfigSchema = S.object()
     .prop(
         'rcon',
         S.object()
-            .prop('address', S.string().format(S.FORMATS.IPV4))
+            /* ignored: the server always listens on 0.0.0.0 */
+            .prop('address', S.string())
             .required()
             .prop('port', S.number().minimum(1).maximum(65535).default(19999))
             .required()
