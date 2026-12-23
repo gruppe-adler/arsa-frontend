@@ -76,8 +76,9 @@ export async function stopServer(uuid: string): Promise<boolean> {
     return response.status === 200;
 }
 
-export async function deleteServer(uuid: string): Promise<boolean> {
-    const response = await apiDeleteServer(uuid);
+/** Archives the server, or deletes it and its files for good when `permanent`. */
+export async function deleteServer(uuid: string, permanent = false): Promise<boolean> {
+    const response = await apiDeleteServer(uuid, permanent ? { permanent } : undefined);
     return response.status === 200;
 }
 

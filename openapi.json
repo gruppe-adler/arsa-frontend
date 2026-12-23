@@ -26,6 +26,111 @@
         }
       }
     },
+    "/api/v2/archive": {
+      "get": {
+        "tags": ["archive"],
+        "operationId": "get_archived_servers",
+        "responses": {
+          "200": {
+            "description": "Archived servers, the latest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ArchivedServerResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/archive/{id}": {
+      "delete": {
+        "tags": ["archive"],
+        "operationId": "delete_archived_server",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the server",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The archived server and its files were deleted for good",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "No archived server has this id",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v2/archive/{id}/restore": {
+      "post": {
+        "tags": ["archive"],
+        "operationId": "restore_archived_server",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the server",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" },
+            "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The server is back in the server list, stopped",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/SuccessResponse" }
+              }
+            }
+          },
+          "400": {
+            "description": "The archived server can't be read any more",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "No archived server has this id",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          },
+          "409": {
+            "description": "A server with this id exists already",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/auth/callback": {
       "get": {
         "tags": ["auth"],
@@ -117,6 +222,14 @@
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/ServerDefaults" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid server configuration",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ErrorResponse" }
               }
             }
           }
@@ -469,7 +582,7 @@
             "in": "query",
             "description": "Version to pull, one of `/image-versions/{branch}`. Omit to pull the branch's latest image.",
             "required": false,
-            "schema": { "type": ["string", "null"] },
+            "schema": { "type": "string" },
             "example": "1.9.0.42"
           }
         ],
@@ -641,7 +754,7 @@
                   "bindAddress": "0.0.0.0",
                   "bindPort": 2302,
                   "game": {
-                    "admins": ["admin1", "admin2"],
+                    "admins": ["76561198000000000"],
                     "crossPlatform": true,
                     "gameProperties": {
                       "VONCanTransmitCrossFaction": false,
@@ -658,17 +771,17 @@
                     "maxPlayers": 64,
                     "mods": [
                       {
-                        "modId": "mod1",
-                        "name": "CBA_A3",
+                        "modId": "5965550F24A0C152",
+                        "name": "Where Am I",
                         "required": true,
-                        "version": "3.15.0"
+                        "version": "1.2.0"
                       }
                     ],
                     "modsRequiredByDefault": false,
                     "name": "Test Server",
                     "password": "password",
                     "passwordAdmin": "adminPassword",
-                    "scenarioId": "veh_rc_enoch",
+                    "scenarioId": "{59AD59368755F41A}Missions/21_GM_Eden.conf",
                     "supportedPlatforms": ["PLATFORM_PC"],
                     "visible": true
                   },
@@ -697,6 +810,7 @@
                 },
                 "isRunning": false,
                 "name": "My Arma Server",
+                "playerCount": 0,
                 "startupParameters": [
                   { "enabled": true, "parameter": "maxFPS", "value": 30 }
                 ]
@@ -768,7 +882,7 @@
                   "bindAddress": "0.0.0.0",
                   "bindPort": 2302,
                   "game": {
-                    "admins": ["admin1", "admin2"],
+                    "admins": ["76561198000000000"],
                     "crossPlatform": true,
                     "gameProperties": {
                       "VONCanTransmitCrossFaction": false,
@@ -785,17 +899,17 @@
                     "maxPlayers": 64,
                     "mods": [
                       {
-                        "modId": "mod1",
-                        "name": "CBA_A3",
+                        "modId": "5965550F24A0C152",
+                        "name": "Where Am I",
                         "required": true,
-                        "version": "3.15.0"
+                        "version": "1.2.0"
                       }
                     ],
                     "modsRequiredByDefault": false,
                     "name": "Test Server",
                     "password": "password",
                     "passwordAdmin": "adminPassword",
-                    "scenarioId": "veh_rc_enoch",
+                    "scenarioId": "{59AD59368755F41A}Missions/21_GM_Eden.conf",
                     "supportedPlatforms": ["PLATFORM_PC"],
                     "visible": true
                   },
@@ -824,6 +938,7 @@
                 },
                 "isRunning": false,
                 "name": "My Arma Server",
+                "playerCount": 0,
                 "startupParameters": [
                   { "enabled": true, "parameter": "maxFPS", "value": 30 }
                 ]
@@ -923,11 +1038,18 @@
             "required": true,
             "schema": { "type": "string", "format": "uuid" },
             "example": "f30b8424-28d6-4b0a-9348-9f05327fa886"
+          },
+          {
+            "name": "permanent",
+            "in": "query",
+            "description": "Delete the server and its files for good instead of archiving it",
+            "required": false,
+            "schema": { "type": "boolean" }
           }
         ],
         "responses": {
           "200": {
-            "description": "Server was deleted",
+            "description": "The server was stopped and archived, or deleted for good",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/SuccessResponse" }
@@ -1988,7 +2110,7 @@
       "get": {
         "tags": ["workshop"],
         "summary": "Get full details for a single workshop asset, including its changelog",
-        "description": "The `id` path parameter is the asset ID (e.g. `5965550F24A0C152`).\nThe upstream slug format `{id}-{name}` is constructed automatically \u2014 just\npass the bare hex ID.",
+        "description": "The `id` path parameter is the asset ID (e.g. `5965550F24A0C152`).\nThe upstream slug format `{id}-{name}` is constructed automatically — just\npass the bare hex ID.",
         "operationId": "get_workshop_detail",
         "parameters": [
           {
@@ -2083,6 +2205,30 @@
         "properties": {
           "address": { "type": "string" },
           "port": { "type": "integer", "format": "int32", "minimum": 0 }
+        }
+      },
+      "ArchivedServerResponse": {
+        "type": "object",
+        "required": ["uuid", "name", "archivedAt", "size"],
+        "properties": {
+          "archivedAt": { "type": "string", "format": "date-time" },
+          "archivedBy": {
+            "type": ["string", "null"],
+            "description": "Name of the user who deleted the server"
+          },
+          "expiresAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "When the server is removed for good. Empty when archived servers are kept until someone\nremoves them."
+          },
+          "name": { "type": "string" },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Bytes the server's files take",
+            "minimum": 0
+          },
+          "uuid": { "type": "string", "format": "uuid" }
         }
       },
       "ArsStatus": {
@@ -2702,7 +2848,9 @@
           "ImagePullStarted",
           "RconCommand",
           "ImagePullFinished",
-          "ImagePullFailed"
+          "ImagePullFailed",
+          "ServerArchived",
+          "ServerRestored"
         ]
       },
       "LogFileChunkResponse": {
@@ -2940,13 +3088,13 @@
         "description": "A version of an image in the registry",
         "required": ["version"],
         "properties": {
-          "version": {
-            "type": "string",
-            "description": "The version, which is also the image's tag, like `1.9.0.42`"
-          },
           "created": {
             "type": ["string", "null"],
             "description": "When the image was built"
+          },
+          "version": {
+            "type": "string",
+            "description": "The version, which is also the image's tag, like `1.9.0.42`"
           }
         }
       },
@@ -3073,19 +3221,19 @@
         "properties": {
           "authorName": {
             "type": ["string", "null"],
-            "description": "Upstream omits this for some scenarios \u2014 not guaranteed present."
+            "description": "Upstream omits this for some scenarios — not guaranteed present."
           },
           "description": {
             "type": ["string", "null"],
-            "description": "Upstream omits this for some scenarios \u2014 not guaranteed present."
+            "description": "Upstream omits this for some scenarios — not guaranteed present."
           },
           "gameId": {
             "type": "string",
-            "description": "Enfusion game ID string, e.g. `{E2EC49F1\u2026}Missions/\u2026/Arland.conf`"
+            "description": "Enfusion game ID string, e.g. `{E2EC49F1…}Missions/…/Arland.conf`"
           },
           "gameMode": {
             "type": ["string", "null"],
-            "description": "Upstream omits this for some scenarios \u2014 not guaranteed present."
+            "description": "Upstream omits this for some scenarios — not guaranteed present."
           },
           "image": {
             "oneOf": [
@@ -3195,6 +3343,12 @@
         "type": "object",
         "description": "Host-wide settings, changed by admins in ARS Service.",
         "properties": {
+          "archiveRetentionDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Days a deleted server is kept in the archive before it's removed for good. 0 keeps it until\nsomeone removes it.",
+            "minimum": 0
+          },
           "portGroupsOnly": {
             "type": "boolean",
             "description": "When on, servers must use the ports of a port group; custom ports are rejected."

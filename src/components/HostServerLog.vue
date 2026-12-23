@@ -54,7 +54,11 @@ function actionToLabel(log: GlobalLog): string {
         case LogAction.ServerAdded:
             return `Server added by ${log.actor} `;
         case LogAction.ServerDeleted:
-            return `Server deleted by ${log.actor} `;
+            return log.actor ? `Server deleted by ${log.actor} ` : 'Archived server deleted ';
+        case LogAction.ServerArchived:
+            return `Server archived by ${log.actor} `;
+        case LogAction.ServerRestored:
+            return `Server restored by ${log.actor} `;
         case LogAction.ServerStarted:
             return `Server started by ${log.actor} `;
         case LogAction.ServerUpdated:

@@ -6,9 +6,6 @@
  */
 
 export type PostPullImageParams = {
-    /**
-     * Version to pull, one of `/image-versions/{branch}`. Omit to pull the branch's latest image.
-     * @nullable
-     */
-    version?: string | null;
+    /** Version to pull, one of `/image-versions/{branch}`. Omit to pull the branch's latest image. */
+    version?: string;
 };

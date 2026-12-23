@@ -10,6 +10,7 @@ import Dialog from '../components/Dialog.vue';
 import { useScenarioStore } from '../stores/scenarios.ts';
 import { useToast } from '../composables/useToast.ts';
 import PortGroupsCard from '../components/PortGroupsCard.vue';
+import ArchiveSettingsCard from '../components/ArchiveSettingsCard.vue';
 
 const serversStore = useServersStore();
 const logsStore = useLogsStore();
@@ -251,6 +252,8 @@ updateArsStatus();
             </div>
 
             <PortGroupsCard />
+
+            <ArchiveSettingsCard />
         </div>
         <ImagePullLog></ImagePullLog>
         <div class="log-header">

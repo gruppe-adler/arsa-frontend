@@ -9,11 +9,11 @@
  * A version of an image in the registry
  */
 export interface PublishedImageVersion {
-    /** The version, which is also the image's tag, like `1.9.0.42` */
-    version: string;
     /**
      * When the image was built
      * @nullable
      */
     created?: string | null;
+    /** The version, which is also the image's tag, like `1.9.0.42` */
+    version: string;
 }
