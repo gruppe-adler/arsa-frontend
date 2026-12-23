@@ -5,6 +5,7 @@
  * OpenAPI spec version: 2.0.0
  */
 import type {
+    ArchivedServerResponse,
     ArsStatus,
     AssetDetailResponse,
     AssetScenariosResponse,
@@ -12,6 +13,7 @@ import type {
     BanRequest,
     Branch,
     Claims,
+    DeleteServerParams,
     DockerStats,
     EditProfileFileRequest,
     ErrorResponse,
@@ -105,6 +107,105 @@ export const getServers = async (options?: Parameters<typeof customFetch>[1]): P
     return customFetch<getServersResponse>(getGetServersUrl(), {
         ...options,
         method: 'GET'
+    });
+};
+
+export type getArchivedServersResponse200 = {
+    data: ArchivedServerResponse[];
+    status: 200;
+};
+
+export type getArchivedServersResponseSuccess = getArchivedServersResponse200 & {
+    headers: Headers;
+};
+export type getArchivedServersResponse = getArchivedServersResponseSuccess;
+
+export const getGetArchivedServersUrl = () => {
+    return `/api/v2/archive`;
+};
+
+export const getArchivedServers = async (options?: Parameters<typeof customFetch>[1]): Promise<getArchivedServersResponse> => {
+    return customFetch<getArchivedServersResponse>(getGetArchivedServersUrl(), {
+        ...options,
+        method: 'GET'
+    });
+};
+
+export type deleteArchivedServerResponse200 = {
+    data: SuccessResponse;
+    status: 200;
+};
+
+export type deleteArchivedServerResponse404 = {
+    data: ErrorResponse;
+    status: 404;
+};
+
+export type deleteArchivedServerResponseSuccess = deleteArchivedServerResponse200 & {
+    headers: Headers;
+};
+export type deleteArchivedServerResponseError = deleteArchivedServerResponse404 & {
+    headers: Headers;
+};
+
+export type deleteArchivedServerResponse = deleteArchivedServerResponseSuccess | deleteArchivedServerResponseError;
+
+export const getDeleteArchivedServerUrl = (id: string) => {
+    return `/api/v2/archive/${id}`;
+};
+
+export const deleteArchivedServer = async (
+    id: string,
+    options?: Parameters<typeof customFetch>[1]
+): Promise<deleteArchivedServerResponse> => {
+    return customFetch<deleteArchivedServerResponse>(getDeleteArchivedServerUrl(id), {
+        ...options,
+        method: 'DELETE'
+    });
+};
+
+export type restoreArchivedServerResponse200 = {
+    data: SuccessResponse;
+    status: 200;
+};
+
+export type restoreArchivedServerResponse400 = {
+    data: ErrorResponse;
+    status: 400;
+};
+
+export type restoreArchivedServerResponse404 = {
+    data: ErrorResponse;
+    status: 404;
+};
+
+export type restoreArchivedServerResponse409 = {
+    data: ErrorResponse;
+    status: 409;
+};
+
+export type restoreArchivedServerResponseSuccess = restoreArchivedServerResponse200 & {
+    headers: Headers;
+};
+export type restoreArchivedServerResponseError = (
+    restoreArchivedServerResponse400 | restoreArchivedServerResponse404 | restoreArchivedServerResponse409
+) & {
+    headers: Headers;
+};
+
+export type restoreArchivedServerResponse = restoreArchivedServerResponseSuccess | restoreArchivedServerResponseError;
+
+export const getRestoreArchivedServerUrl = (id: string) => {
+    return `/api/v2/archive/${id}/restore`;
+};
+
+export const restoreArchivedServer = async (
+    id: string,
+    options?: Parameters<typeof customFetch>[1]
+): Promise<restoreArchivedServerResponse> => {
+    return customFetch<restoreArchivedServerResponse>(getRestoreArchivedServerUrl(id), {
+        ...options,
+        method: 'POST'
     });
 };
 
@@ -221,10 +322,19 @@ export type putDefaultsResponse200 = {
     status: 200;
 };
 
+export type putDefaultsResponse400 = {
+    data: ErrorResponse;
+    status: 400;
+};
+
 export type putDefaultsResponseSuccess = putDefaultsResponse200 & {
     headers: Headers;
 };
-export type putDefaultsResponse = putDefaultsResponseSuccess;
+export type putDefaultsResponseError = putDefaultsResponse400 & {
+    headers: Headers;
+};
+
+export type putDefaultsResponse = putDefaultsResponseSuccess | putDefaultsResponseError;
 
 export const getPutDefaultsUrl = () => {
     return `/api/v2/defaults`;
@@ -816,12 +926,26 @@ export type deleteServerResponseError = deleteServerResponse404 & {
 
 export type deleteServerResponse = deleteServerResponseSuccess | deleteServerResponseError;
 
-export const getDeleteServerUrl = (id: string) => {
-    return `/api/v2/server/${id}`;
+export const getDeleteServerUrl = (id: string, params?: DeleteServerParams) => {
+    const normalizedParams = new URLSearchParams();
+
+    Object.entries(params || {}).forEach(([key, value]) => {
+        if (value !== undefined) {
+            normalizedParams.append(key, value === null ? 'null' : String(value));
+        }
+    });
+
+    const stringifiedParams = normalizedParams.toString();
+
+    return stringifiedParams.length > 0 ? `/api/v2/server/${id}?${stringifiedParams}` : `/api/v2/server/${id}`;
 };
 
-export const deleteServer = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<deleteServerResponse> => {
-    return customFetch<deleteServerResponse>(getDeleteServerUrl(id), {
+export const deleteServer = async (
+    id: string,
+    params?: DeleteServerParams,
+    options?: Parameters<typeof customFetch>[1]
+): Promise<deleteServerResponse> => {
+    return customFetch<deleteServerResponse>(getDeleteServerUrl(id, params), {
         ...options,
         method: 'DELETE'
     });

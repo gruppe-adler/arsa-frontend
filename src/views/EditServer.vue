@@ -13,6 +13,7 @@ import TabLogs from '../components/TabLogs.vue';
 import { Server } from '../api/model';
 import { SettingOrModTab } from '../utils/type';
 import TabProfile from '../components/TabProfile.vue';
+import DeleteServerDialog from '../components/DeleteServerDialog.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -56,11 +57,6 @@ function onClone() {
     const clone = { ...server.value, name: server.value.name + ' Duplicate', uuid: '' };
     serversStore.add(clone).then(() => router.push('/servers-list'));
 }
-function onDelete() {
-    if (confirm('Do you really want to delete this server?')) {
-        serversStore.delete(route.params.id as string).then(() => router.push('/servers-list'));
-    }
-}
 
 const disabled = computed<boolean>(() => inputViolationCounter.value > 0);
 
@@ -91,7 +87,7 @@ const isFormTab = computed(() => activeTab.value === 'settings' || activeTab.val
                 <span class="divider-v-lg"></span>
                 <div class="btn-group">
                     <button class="btn" type="button" @click="onClone">Clone</button>
-                    <button class="btn btn-danger" type="button" @click="onDelete">Delete</button>
+                    <DeleteServerDialog :uuid="server.uuid" :name="server.name" @deleted="router.push('/servers-list')" />
                 </div>
             </div>
         </div>

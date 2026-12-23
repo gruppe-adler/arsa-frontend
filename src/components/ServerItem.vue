@@ -5,6 +5,7 @@ import { useServersStore } from '../stores/servers';
 import { useServerOrganization } from '../composables/useServerOrganization';
 import { ArsStatus, PortConflictResponse, PortGroup, Server } from '../api/model';
 import PortConflictDialog from './PortConflictDialog.vue';
+import DeleteServerDialog from './DeleteServerDialog.vue';
 import { usePortGroupsStore } from '../stores/portGroups';
 import { useSettingsStore } from '../stores/settings';
 import { useLiveStore } from '../stores/live';
@@ -111,14 +112,6 @@ async function copyUuid() {
     }, 1400);
 }
 
-function onClickDelete() {
-    if (!model?.value?.uuid) {
-        return;
-    }
-    if (confirm('Do you really want to delete this server?')) {
-        serversStore.delete(model.value.uuid).then(() => emit('serverDeleted'));
-    }
-}
 async function onClickClone() {
     if (!model.value) {
         return;
@@ -287,7 +280,7 @@ const arsAvailable = () => serversStore.arsStatus === ArsStatus.Available;
 
             <div class="btn-group">
                 <button class="btn" type="button" @click="onClickClone">Clone</button>
-                <button class="btn btn-danger" type="button" @click="onClickDelete">Delete</button>
+                <DeleteServerDialog :uuid="model!.uuid" :name="model!.name" @deleted="emit('serverDeleted')" />
             </div>
         </div>
     </div>

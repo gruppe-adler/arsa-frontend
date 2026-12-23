@@ -6,6 +6,7 @@
  */
 
 export * from './a2s';
+export * from './archivedServerResponse';
 export * from './arsStatus';
 export * from './asset';
 export * from './assetDetail';
@@ -21,6 +22,7 @@ export * from './banRecord';
 export * from './banRequest';
 export * from './branch';
 export * from './claims';
+export * from './deleteServerParams';
 export * from './dependency';
 export * from './dependencyAssetStub';
 export * from './dockerStats';

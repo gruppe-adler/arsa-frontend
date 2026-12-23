@@ -9,6 +9,12 @@
  * Host-wide settings, changed by admins in ARS Service.
  */
 export interface Settings {
+    /**
+     * Days a deleted server is kept in the archive before it's removed for good. 0 keeps it until
+     * someone removes it.
+     * @minimum 0
+     */
+    archiveRetentionDays?: number;
     /** When on, servers must use the ports of a port group; custom ports are rejected. */
     portGroupsOnly?: boolean;
 }

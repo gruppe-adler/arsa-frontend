@@ -10,6 +10,7 @@ const routes = [
     { path: '/workshop', component: () => import('../views/WorkshopSearch.vue') },
     { path: '/defaults', component: () => import('../views/ServerDefaults.vue') },
     { path: '/add-server', component: () => import('../views/AddServer.vue') },
+    { path: '/archived-servers', component: () => import('../views/ArchivedServers.vue') },
     { path: '/ars-service', component: () => import('../views/ArsService.vue'), meta: { role: import.meta.env.VITE_API_ADMIN_ROLE } },
     { path: '/edit-server/:id', component: () => import('../views/EditServer.vue') },
     { path: '/view-server/:id', component: () => import('../views/ViewServer.vue') },

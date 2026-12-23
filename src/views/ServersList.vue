@@ -138,6 +138,12 @@ onMounted(async () => {
                     </svg>
                     Refresh
                 </button>
+                <button class="btn btn-ghost" @click="router.push('/archived-servers')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4" />
+                    </svg>
+                    Archive
+                </button>
                 <button class="btn btn-primary" @click="router.push('/add-server')">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M12 5v14M5 12h14" />

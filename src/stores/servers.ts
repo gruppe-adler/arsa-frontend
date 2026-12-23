@@ -84,8 +84,9 @@ export const useServersStore = defineStore('servers', {
             }
             return result;
         },
-        async delete(uuid: string): Promise<boolean> {
-            return await deleteServer(uuid);
+        /** Archives the server, or deletes it and its files for good when `permanent`. */
+        async delete(uuid: string, permanent = false): Promise<boolean> {
+            return await deleteServer(uuid, permanent);
         },
         async isRunning(uuid: string): Promise<boolean> {
             return await isRunning(uuid);
